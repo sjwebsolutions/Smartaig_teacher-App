@@ -193,11 +193,11 @@ class MarksController extends GetxController {
         }
       } else {
         marksEntryClasses.clear();
-        Get.snackbar("Error", "No classes found for this exam", backgroundColor: Colors.orange, colorText: Colors.white);
+        Get.snackbar("Error", "No classes found for this exam", backgroundColor: Colors.orange, colorText: Colors.white, snackPosition: SnackPosition.TOP);
       }
     } catch (e) {
       marksEntryClasses.clear();
-      Get.snackbar("Error", "Classes: ${e.toString()}", backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar("Error", "Classes: ${e.toString()}", backgroundColor: Colors.red, colorText: Colors.white, snackPosition: SnackPosition.TOP);
     } finally {
       isClassesLoading.value = false;
     }
@@ -279,10 +279,10 @@ class MarksController extends GetxController {
           gradeList.clear();
         }
       } else {
-        Get.snackbar("Error", "Failed to fetch student data", backgroundColor: Colors.red, colorText: Colors.white);
+        Get.snackbar("Error", "Failed to fetch student data", backgroundColor: Colors.red, colorText: Colors.white, snackPosition: SnackPosition.TOP);
       }
     } catch (e) {
-      Get.snackbar("Error", "Students: ${e.toString()}", backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar("Error", "Students: ${e.toString()}", backgroundColor: Colors.red, colorText: Colors.white, snackPosition: SnackPosition.TOP);
     } finally {
       isStudentsLoading.value = false;
     }
@@ -506,12 +506,12 @@ class MarksController extends GetxController {
           Get.find<AnnouncementController>().hasNewNotifications.value = true;
         }
 
-        Get.snackbar("Success", "Marks submitted successfully", backgroundColor: Colors.green, colorText: Colors.white);
+        Get.snackbar("Success", "Marks submitted successfully", backgroundColor: Colors.green, colorText: Colors.white, snackPosition: SnackPosition.TOP);
         return true;
       }
       return false;
     } catch (e) {
-      Get.snackbar("Error", e.toString(), backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar("Error", e.toString(), backgroundColor: Colors.red, colorText: Colors.white, snackPosition: SnackPosition.TOP);
       return false;
     } finally {
       isSaving.value = false;

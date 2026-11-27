@@ -285,46 +285,52 @@ class _EventStudentSearchScreenState extends State<EventStudentSearchScreen> {
     final String sectionName = student.sectionName ?? '';
     final String classSec = [className, sectionName].where((s) => s.isNotEmpty).join(' - ');
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
-        border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.08),
-          width: 1,
-        ),
-      ),
-      padding: const EdgeInsets.all(12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Student Photo or Avatar
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
             ),
-            clipBehavior: Clip.antiAlias,
-            child: (student.studentPhotoUrl != null && student.studentPhotoUrl!.isNotEmpty)
-                ? CachedNetworkImage(
-                    imageUrl: student.studentPhotoUrl!,
-                    fit: BoxFit.cover,
-                    placeholder: (context, url) => const Center(
-                      child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
-                    ),
-                    errorWidget: (context, url, error) => _buildInitialsAvatar(student.studentName),
-                  )
-                : _buildInitialsAvatar(student.studentName),
+          ],
+          border: Border.all(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            width: 1,
           ),
+        ),
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Student Photo or Avatar (Square with Rounded Corners)
+            Container(
+              width: 62,
+              height: 62,
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.15),
+                  width: 1,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: (student.formattedStudentPhotoUrl != null && student.formattedStudentPhotoUrl!.isNotEmpty)
+                  ? CachedNetworkImage(
+                      imageUrl: student.formattedStudentPhotoUrl!,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => const Center(
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primary),
+                      ),
+                      errorWidget: (context, url, error) => _buildInitialsAvatar(student.studentName),
+                    )
+                  : _buildInitialsAvatar(student.studentName),
+            ),
 
           const SizedBox(width: 12),
 
@@ -374,19 +380,29 @@ class _EventStudentSearchScreenState extends State<EventStudentSearchScreen> {
                 Row(
                   children: [
                     if (student.admissionNumber != null && student.admissionNumber!.isNotEmpty)
-                      _buildMiniInfo(Icons.badge_outlined, "Adm: ${student.admissionNumber}"),
+                      Expanded(
+                        child: _buildMiniInfo(Icons.badge_outlined, "Adm: ${student.admissionNumber}"),
+                      ),
                     if (student.rollNo != null && student.rollNo!.isNotEmpty) ...[
-                      const SizedBox(width: 10),
-                      _buildMiniInfo(Icons.format_list_numbered_rounded, "Roll: ${student.rollNo}"),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: _buildMiniInfo(Icons.format_list_numbered_rounded, "Roll: ${student.rollNo}"),
+                      ),
                     ],
                   ],
                 ),
 
                 if (student.fatherName != null && student.fatherName!.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  _buildMiniInfo(
-                    Icons.family_restroom_rounded,
-                    "Father: ${student.fatherName}${student.fatherMobile != null && student.fatherMobile!.isNotEmpty ? ' (${student.fatherMobile})' : ''}",
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildMiniInfo(
+                          Icons.family_restroom_rounded,
+                          "Father: ${student.fatherName}${student.fatherMobile != null && student.fatherMobile!.isNotEmpty ? ' (${student.fatherMobile})' : ''}",
+                        ),
+                      ),
+                    ],
                   ),
                 ],
 
@@ -397,44 +413,49 @@ class _EventStudentSearchScreenState extends State<EventStudentSearchScreen> {
 
                 // Pass Status Row
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: hasPass
-                            ? Colors.green.withValues(alpha: 0.1)
-                            : Colors.grey.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
                           color: hasPass
-                              ? Colors.green.withValues(alpha: 0.3)
-                              : Colors.grey.withValues(alpha: 0.3),
-                          width: 0.8,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            hasPass ? Icons.check_circle_rounded : Icons.info_outline_rounded,
-                            size: 12,
-                            color: hasPass ? Colors.green.shade700 : Colors.grey.shade700,
+                              ? Colors.green.withValues(alpha: 0.1)
+                              : Colors.grey.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(
+                            color: hasPass
+                                ? Colors.green.withValues(alpha: 0.3)
+                                : Colors.grey.withValues(alpha: 0.3),
+                            width: 0.8,
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            hasPass ? "Pass Exists (${student.passNumber ?? ''})" : "No Pass Created",
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.bold,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              hasPass ? Icons.check_circle_rounded : Icons.info_outline_rounded,
+                              size: 12,
                               color: hasPass ? Colors.green.shade700 : Colors.grey.shade700,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                hasPass ? "Pass Exists (${student.passNumber ?? ''})" : "No Pass Created",
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.bold,
+                                  color: hasPass ? Colors.green.shade700 : Colors.grey.shade700,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
 
-                    if (student.approvalStatus != null && student.approvalStatus!.isNotEmpty)
+                    if (student.approvalStatus != null && student.approvalStatus!.isNotEmpty) ...[
+                      const SizedBox(width: 6),
                       Text(
                         student.approvalStatus!.toUpperCase(),
                         style: TextStyle(
@@ -443,6 +464,7 @@ class _EventStudentSearchScreenState extends State<EventStudentSearchScreen> {
                           color: AppColors.black.withValues(alpha: 0.5),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ],
@@ -450,6 +472,7 @@ class _EventStudentSearchScreenState extends State<EventStudentSearchScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 

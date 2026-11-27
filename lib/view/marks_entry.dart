@@ -8,7 +8,6 @@ import '../models/marks_save_model.dart';
 import '../models/marks_student_model.dart';
 import '../themes/app_bar/app_top_bar.dart';
 
-
 class MarksEntryScreen extends StatefulWidget {
   final bool? showBack;
   const MarksEntryScreen({super.key, this.showBack});
@@ -41,6 +40,57 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
       });
     }
     return _marksControllers[key]!;
+  }
+
+  TextEditingController _getSubCompController(
+    int studentId,
+    int partId,
+    String? initialValue,
+    List<AssSubjectComponent> subComponents,
+  ) {
+    final key = "$studentId-ass_part_$partId";
+    if (!_marksControllers.containsKey(key)) {
+      final controller = TextEditingController(text: _formatMark(initialValue));
+      _marksControllers[key] = controller;
+
+      controller.addListener(() {
+        _updateEnteredCount();
+        _calculateAssTotal(studentId, subComponents);
+      });
+    }
+    return _marksControllers[key]!;
+  }
+
+  void _calculateAssTotal(int studentId, List<AssSubjectComponent> subComponents) {
+    double assTotal = 0;
+    bool hasAnySubValue = false;
+
+    for (var sub in subComponents) {
+      if (sub.id == null) continue;
+      final controller = _marksControllers["$studentId-ass_part_${sub.id}"];
+      if (controller != null && controller.text.trim().isNotEmpty) {
+        double? val = double.tryParse(controller.text.trim());
+        if (val != null) {
+          assTotal += val;
+          hasAnySubValue = true;
+        }
+      }
+    }
+
+    final assController = _marksControllers["$studentId-ass"];
+    if (assController != null) {
+      if (hasAnySubValue) {
+        String formatted = assTotal % 1 == 0 ? assTotal.toInt().toString() : assTotal.toString();
+        if (assController.text != formatted) {
+          assController.text = formatted;
+        }
+      } else {
+        if (assController.text.isNotEmpty) {
+          assController.text = "";
+        }
+      }
+    }
+    _calculateTotal(studentId);
   }
 
   void _calculateTotal(int studentId) {
@@ -80,9 +130,8 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
       String att = _attendanceMap[studentId] ?? "P";
 
       bool hasAnyMark = false;
-      for (var comp in ['w', 'o', 'a', 'b', 'ass', 'p', 't', 'g']) {
-        final key = "$studentId-$comp";
-        if (_marksControllers.containsKey(key) && _marksControllers[key]!.text.trim().isNotEmpty) {
+      for (var key in _marksControllers.keys) {
+        if (key.startsWith("$studentId-") && _marksControllers[key]!.text.trim().isNotEmpty) {
           hasAnyMark = true;
           break;
         }
@@ -285,7 +334,6 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     });
   }
 
-
   Widget _buildStudentList() {
     return Obx(() {
       final relevantStudents = marksController.studentsForSelectedSubject;
@@ -355,197 +403,342 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
 
               final subIdStr = marksController.selectedSubjectId.value.toString();
               final subjectMarks = student.marks?[subIdStr];
-          final existingAttendance = subjectMarks?.attendance;
+              final existingAttendance = subjectMarks?.attendance;
 
-          if (!_attendanceMap.containsKey(studentId)) {
-            _attendanceMap[studentId] = (existingAttendance == null || existingAttendance.isEmpty || existingAttendance == "null") ? "P" : existingAttendance;
-          }
+              if (!_attendanceMap.containsKey(studentId)) {
+                _attendanceMap[studentId] = (existingAttendance == null || existingAttendance.isEmpty || existingAttendance == "null") ? "P" : existingAttendance;
+              }
 
-          final components = selectedSubject?.components;
-          final String? subName = selectedSubject?.name;
-          final bool isPunjabiSubject = subName != null &&
-              (subName.toLowerCase().contains('punjabi') ||
-               subName.toLowerCase().contains('punjabi (a)') ||
-               subName.toLowerCase().contains('punjabi (b)'));
+              final components = selectedSubject?.components;
+              final String? subName = selectedSubject?.name;
+              final bool isPunjabiSubject = subName != null &&
+                  (subName.toLowerCase().contains('punjabi') ||
+                   subName.toLowerCase().contains('punjabi (a)') ||
+                   subName.toLowerCase().contains('punjabi (b)'));
 
-          final bool showAssessment = components != null && (
-              components.assEnabled == true ||
-              components.assMax != null ||
-              isPunjabiSubject
-          );
+              final bool hasAssBreakup = components?.hasAssBreakup == true ||
+                  (components?.assComponents != null && components!.assComponents!.isNotEmpty);
 
-          final bool hasSubComponents = components != null && (
-              components.wEnabled == true ||
-              components.oEnabled == true ||
-              components.aEnabled == true ||
-              components.bEnabled == true ||
-              showAssessment ||
-              components.pEnabled == true
-          );
+              final bool showAssessment = components != null && (
+                  components.assEnabled == true ||
+                  components.assMax != null ||
+                  hasAssBreakup ||
+                  isPunjabiSubject
+              );
 
-          List<Widget> markFields = [];
+              final bool assReadonly = components?.assReadonly == true || hasAssBreakup;
 
-          // 1. Add Marks Components (Written, Oral, etc.)
-          if (components != null) {
-            if (components.wEnabled == true) markFields.add(_buildMarkInput(studentId, 'w', 'Written', subjectMarks?.wMarks, components.wMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('w', subName)));
-            if (components.oEnabled == true) markFields.add(_buildMarkInput(studentId, 'o', 'Oral', subjectMarks?.oMarks, components.oMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('o', subName)));
-            if (components.aEnabled == true) markFields.add(_buildMarkInput(studentId, 'a', 'A', subjectMarks?.aMarks, components.aMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('a', subName)));
-            if (components.bEnabled == true) markFields.add(_buildMarkInput(studentId, 'b', 'B', subjectMarks?.bMarks, components.bMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('b', subName)));
-            if (showAssessment) markFields.add(_buildMarkInput(studentId, 'ass', 'Assessment', subjectMarks?.assMarks, components.assMax ?? 10, marksController.isLocked.value, _attendanceMap[studentId]));
-            if (components.pEnabled == true) markFields.add(_buildMarkInput(studentId, 'p', 'Pract.', subjectMarks?.pMarks, components.pMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('p', subName)));
+              final bool hasSubComponents = components != null && (
+                  components.wEnabled == true ||
+                  components.oEnabled == true ||
+                  components.aEnabled == true ||
+                  components.bEnabled == true ||
+                  showAssessment ||
+                  components.pEnabled == true
+              );
 
-            bool showTotal = components.tEnabled == true || (!isGrading && markFields.isEmpty);
-            if (showTotal) {
-              markFields.add(_buildMarkInput(
-                studentId,
-                't',
-                'Total',
-                subjectMarks?.tMarks,
-                components.tMax,
-                marksController.isLocked.value,
-                _attendanceMap[studentId],
-                isReadOnly: hasSubComponents,
-              ));
-            }
-          } else if (!isGrading) {
-            markFields.add(_buildMarkInput(studentId, 't', 'Total', subjectMarks?.tMarks, "100", marksController.isLocked.value, _attendanceMap[studentId]));
-          }
+              List<Widget> markFields = [];
 
-          // 2. Add Grade Component (If enabled or if it's a grading subject)
-          if (isGrading || components?.gEnabled == true) {
-            final String? existingGrade = subjectMarks?.gGrade?.toString() ??
-                (subjectMarks?.grade?.toString() != "null" ? subjectMarks?.grade?.toString() : null);
-            final controller = _getController(studentId, 'g', existingGrade);
+              // 1. Add Marks Components (Written, Oral, etc.)
+              if (components != null) {
+                if (components.wEnabled == true) markFields.add(_buildMarkInput(studentId, 'w', 'Written', subjectMarks?.wMarks, components.wMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('w', subName)));
+                if (components.oEnabled == true) markFields.add(_buildMarkInput(studentId, 'o', 'Oral', subjectMarks?.oMarks, components.oMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('o', subName)));
+                if (components.aEnabled == true) markFields.add(_buildMarkInput(studentId, 'a', 'A', subjectMarks?.aMarks, components.aMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('a', subName)));
+                if (components.bEnabled == true) markFields.add(_buildMarkInput(studentId, 'b', 'B', subjectMarks?.bMarks, components.bMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('b', subName)));
+                
+                // Show standalone assessment input if there is NO assessment breakup
+                if (showAssessment && !hasAssBreakup) {
+                  markFields.add(_buildMarkInput(studentId, 'ass', 'Assessment', subjectMarks?.assMarks, components.assMax ?? 10, marksController.isLocked.value, _attendanceMap[studentId], isReadOnly: assReadonly));
+                }
 
-            markFields.add(SizedBox(
-              width: 90,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "GRADE",
-                    style: TextStyle(
-                        fontSize: 9,
-                        color: AppColors.black.withValues(alpha: 0.5),
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.5
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  SizedBox(
-                    height: 40,
-                    child: _buildGradeDropdown(studentId, controller),
-                  ),
-                ],
-              ),
-            ));
-          }
+                if (components.pEnabled == true) markFields.add(_buildMarkInput(studentId, 'p', 'Pract.', subjectMarks?.pMarks, components.pMax, marksController.isLocked.value, _attendanceMap[studentId], isCompDisabled: _isComponentDisabledForSubject('p', subName)));
 
-          // Update count if data exists
-          bool hasAnyInitialData = false;
-          if (subjectMarks != null) {
-            if ((subjectMarks.wMarks != null && subjectMarks.wMarks!.isNotEmpty && subjectMarks.wMarks != "null") ||
-                (subjectMarks.oMarks != null && subjectMarks.oMarks!.isNotEmpty && subjectMarks.oMarks != "null") ||
-                (subjectMarks.tMarks != null && subjectMarks.tMarks!.isNotEmpty && subjectMarks.tMarks != "null") ||
-                (subjectMarks.gGrade != null && subjectMarks.gGrade!.isNotEmpty && subjectMarks.gGrade != "null") ||
-                (subjectMarks.grade != null && subjectMarks.grade!.isNotEmpty && subjectMarks.grade != "null")) {
-              hasAnyInitialData = true;
-            }
-          }
-          if (hasAnyInitialData || (_attendanceMap[studentId] != "P")) {
-            Future.microtask(() => _updateEnteredCount());
-          }
+                bool showTotal = components.tEnabled == true || (!isGrading && markFields.isEmpty);
+                if (showTotal) {
+                  markFields.add(_buildMarkInput(
+                    studentId,
+                    't',
+                    'Total',
+                    subjectMarks?.tMarks,
+                    components.tMax,
+                    marksController.isLocked.value,
+                    _attendanceMap[studentId],
+                    isReadOnly: hasSubComponents,
+                  ));
+                }
+              } else if (!isGrading) {
+                markFields.add(_buildMarkInput(studentId, 't', 'Total', subjectMarks?.tMarks, "100", marksController.isLocked.value, _attendanceMap[studentId]));
+              }
 
-          return Container(
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.primary.withValues(alpha: 0.08), width: 1),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.04),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                )
-              ],
-            ),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(12.0),
-                  child: Row(
+              // 2. Add Grade Component (If enabled or if it's a grading subject)
+              if (isGrading || components?.gEnabled == true) {
+                final String? existingGrade = subjectMarks?.gGrade?.toString() ??
+                    (subjectMarks?.grade?.toString() != "null" ? subjectMarks?.grade?.toString() : null);
+                final controller = _getController(studentId, 'g', existingGrade);
+
+                markFields.add(SizedBox(
+                  width: 90,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.1),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Center(
-                          child: Text(
-                            "${index + 1}",
-                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
-                          ),
+                      Text(
+                        "GRADE",
+                        style: TextStyle(
+                            fontSize: 9,
+                            color: AppColors.black.withValues(alpha: 0.5),
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
+                      const SizedBox(height: 5),
+                      SizedBox(
+                        height: 40,
+                        child: _buildGradeDropdown(studentId, controller),
+                      ),
+                    ],
+                  ),
+                ));
+              }
+
+              // 3. Assessment Sub-components Breakdown Widget
+              Widget? assBreakupWidget;
+              if (hasAssBreakup && components != null && components.assComponents != null && components.assComponents!.isNotEmpty) {
+                assBreakupWidget = _buildAssessmentBreakupBox(
+                  studentId,
+                  components.assComponents!,
+                  subjectMarks,
+                  components,
+                  marksController.isLocked.value,
+                  _attendanceMap[studentId],
+                );
+              }
+
+              // Update count if data exists
+              bool hasAnyInitialData = false;
+              if (subjectMarks != null) {
+                if ((subjectMarks.wMarks != null && subjectMarks.wMarks!.isNotEmpty && subjectMarks.wMarks != "null") ||
+                    (subjectMarks.oMarks != null && subjectMarks.oMarks!.isNotEmpty && subjectMarks.oMarks != "null") ||
+                    (subjectMarks.assMarks != null && subjectMarks.assMarks!.isNotEmpty && subjectMarks.assMarks != "null") ||
+                    (subjectMarks.tMarks != null && subjectMarks.tMarks!.isNotEmpty && subjectMarks.tMarks != "null") ||
+                    (subjectMarks.gGrade != null && subjectMarks.gGrade!.isNotEmpty && subjectMarks.gGrade != "null") ||
+                    (subjectMarks.grade != null && subjectMarks.grade!.isNotEmpty && subjectMarks.grade != "null")) {
+                  hasAnyInitialData = true;
+                }
+              }
+              if (hasAnyInitialData || (_attendanceMap[studentId] != "P")) {
+                Future.microtask(() => _updateEnteredCount());
+              }
+
+              return Container(
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.08), width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    )
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: Text(
+                                "${index + 1}",
+                                style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  student.studentName ?? "N/A",
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.black),
+                                ),
+                                const SizedBox(height: 2),
+                                if (student.fatherName != null && student.fatherName!.isNotEmpty) ...[
+                                  Text(
+                                    "Father: ${student.fatherName}",
+                                    style: TextStyle(color: AppColors.black.withValues(alpha: 0.55), fontSize: 13, fontWeight: FontWeight.w500),
+                                  ),
+                                  const SizedBox(height: 2),
+                                ],
+                                Text(
+                                  "Roll No: ${student.rollNo ?? "N/A"} • Adm: ${student.admissionNo ?? "N/A"}",
+                                  style: TextStyle(color: AppColors.black.withValues(alpha: 0.4), fontSize: 11, fontWeight: FontWeight.w500),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _buildAttendanceSelector(studentId),
+                        ],
+                      ),
+                    ),
+                    if (markFields.isNotEmpty || assBreakupWidget != null) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.02),
+                          borderRadius: const BorderRadius.only(
+                            bottomLeft: Radius.circular(16),
+                            bottomRight: Radius.circular(16),
+                          ),
+                          border: Border(top: BorderSide(color: AppColors.primary.withValues(alpha: 0.05))),
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              student.studentName ?? "N/A",
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.black),
-                            ),
-                            const SizedBox(height: 2),
-                            if (student.fatherName != null && student.fatherName!.isNotEmpty) ...[
-                              Text(
-                                "Father: ${student.fatherName}",
-                                style: TextStyle(color: AppColors.black.withValues(alpha: 0.55), fontSize: 13, fontWeight: FontWeight.w500),
+                            if (markFields.isNotEmpty)
+                              Wrap(
+                                spacing: 12,
+                                runSpacing: 12,
+                                alignment: WrapAlignment.start,
+                                children: markFields,
                               ),
-                              const SizedBox(height: 2),
+                            if (assBreakupWidget != null) ...[
+                              if (markFields.isNotEmpty) const SizedBox(height: 8),
+                              assBreakupWidget,
                             ],
-                            Text(
-                              "Roll No: ${student.rollNo ?? "N/A"} • Adm: ${student.admissionNo ?? "N/A"}",
-                              style: TextStyle(color: AppColors.black.withValues(alpha: 0.4), fontSize: 11, fontWeight: FontWeight.w500),
-                            ),
                           ],
                         ),
-                      ),
-                      _buildAttendanceSelector(studentId),
-                    ],
-                  ),
+                      )
+                    ]
+                  ],
                 ),
-                if (markFields.isNotEmpty) ...[
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withValues(alpha: 0.02),
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(16),
-                        bottomRight: Radius.circular(16),
-                      ),
-                      border: Border(top: BorderSide(color: AppColors.primary.withValues(alpha: 0.05))),
+              );
+            },
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildAssessmentBreakupBox(
+    int studentId,
+    List<AssSubjectComponent> subComponents,
+    StudentSubjectMark? subjectMarks,
+    Components components,
+    bool isLocked,
+    String? attendance,
+  ) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Container has EdgeInsets.all(10), so subtract 20px (10 left + 10 right) for inner width
+        const double innerPadding = 20.0;
+        const double gap = 8.0;
+        final double innerWidth = constraints.maxWidth - innerPadding;
+        // Floor itemWidth to avoid fractional pixel overflow forcing wrap
+        final double itemWidth = ((innerWidth - (2 * gap)) / 3).floorToDouble();
+
+        List<Widget> subCompFields = [];
+
+        for (var sub in subComponents) {
+          if (sub.id == null) continue;
+          String? initialVal;
+          if (subjectMarks?.assComponents != null) {
+            final match = subjectMarks!.assComponents!.firstWhereOrNull((item) => item.partId == sub.id);
+            if (match != null) {
+              initialVal = match.obtainedMarks?.toString();
+            }
+          }
+
+          _getSubCompController(studentId, sub.id!, initialVal, subComponents);
+
+          subCompFields.add(
+            _buildMarkInput(
+              studentId,
+              "ass_part_${sub.id}",
+              sub.partName ?? "Part ${sub.id}",
+              initialVal,
+              sub.maxMarks ?? 5,
+              isLocked,
+              attendance,
+              fieldWidth: itemWidth,
+            )
+          );
+        }
+
+        final bool assReadonly = components.assReadonly == true || components.hasAssBreakup == true;
+        subCompFields.add(
+          _buildMarkInput(
+            studentId,
+            'ass',
+            'Ass. Total',
+            subjectMarks?.assMarks,
+            components.assMax ?? 10,
+            isLocked,
+            attendance,
+            isReadOnly: assReadonly,
+            fieldWidth: itemWidth,
+          )
+        );
+
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 4, bottom: 4),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.assignment_outlined, size: 15, color: AppColors.primary),
+                  const SizedBox(width: 6),
+                  const Text(
+                    "ASSESSMENT BREAKDOWN",
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.primary,
+                      letterSpacing: 0.5,
                     ),
-                    child: Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.start,
-                      children: markFields,
+                  ),
+                  const Spacer(),
+                  Text(
+                    "Max: ${components.assMax ?? 10}",
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary.withValues(alpha: 0.7),
                     ),
-                  )
-                ]
-              ],
-            ),
-            );
-          },
-        ),
-      ],
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                alignment: WrapAlignment.start,
+                children: subCompFields,
+              ),
+            ],
+          ),
+        );
+      },
     );
-  });
-}
+  }
 
   bool _isComponentDisabledForSubject(String comp, String? subjectName) {
     if (subjectName == null || subjectName.trim().isEmpty) return false;
@@ -578,6 +771,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     String? attendance, {
     bool isReadOnly = false,
     bool isCompDisabled = false,
+    double? fieldWidth,
   }) {
     final controller = _getController(studentId, comp, existingMark);
     final maxMarksStr = maxMarksVal?.toString() ?? "100";
@@ -587,7 +781,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     final bool isTotal = comp == 't';
 
     return SizedBox(
-      width: 90,
+      width: fieldWidth ?? 90,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -606,8 +800,11 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
+              const SizedBox(width: 2),
               Text(
                 "/$maxMarksStr",
                 style: TextStyle(
@@ -669,7 +866,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                           controller.selection = TextSelection.fromPosition(
                               TextPosition(offset: controller.text.length));
                           Get.snackbar("Alert", "$label cannot exceed $maxMarks",
-                              snackPosition: SnackPosition.BOTTOM,
+                              snackPosition: SnackPosition.TOP,
                               backgroundColor: Colors.redAccent,
                               colorText: Colors.white,
                               duration: const Duration(seconds: 1));
@@ -788,8 +985,8 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
         setState(() {
           _attendanceMap[studentId] = label;
           if (label == "A" || label == "C") {
-             for (var comp in ['w', 'o', 'a', 'b', 'ass', 'p', 't', 'g']) {
-               _marksControllers["$studentId-$comp"]?.text = "";
+             for (var key in _marksControllers.keys.where((k) => k.startsWith("$studentId-"))) {
+               _marksControllers[key]?.text = "";
              }
           }
           _updateEnteredCount();
@@ -820,7 +1017,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
 
   void _showConfirmationSheet() {
     if (marksController.selectedClassId.value == null || marksController.selectedSectionId.value == null) {
-      Get.snackbar("Error", "Please select Class and Section", backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar("Error", "Please select Class and Section", backgroundColor: Colors.red, colorText: Colors.white, snackPosition: SnackPosition.TOP);
       return;
     }
 
@@ -837,17 +1034,15 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     final selectedSubjectId = marksController.selectedSubjectId.value;
     final subjects = marksController.subjectList;
     final currentSubject = subjects.firstWhereOrNull((s) => s.subjectId == selectedSubjectId);
-    // final bool isGrading = currentSubject?.gradingType?.toLowerCase().contains('grade') == true;
-    
+
     for (var student in marksController.studentsForSelectedSubject) {
       final studentId = student.studentId;
       if (studentId == null) continue;
       final attendance = _attendanceMap[studentId] ?? "P";
       
       bool hasMarks = false;
-      final compKeys = ['w', 'o', 'a', 'b', 'ass', 'p', 't', 'g'];
-      for (var k in compKeys) {
-        if (_marksControllers["$studentId-$k"]?.text.trim().isNotEmpty == true) {
+      for (var key in _marksControllers.keys) {
+        if (key.startsWith("$studentId-") && _marksControllers[key]!.text.trim().isNotEmpty) {
           hasMarks = true;
           break;
         }
@@ -866,6 +1061,26 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
           date: DateTime.now(),
         ));
 
+        List<Map<String, dynamic>>? studentAssList;
+        final subComponents = currentSubject?.components?.assComponents;
+
+        if (subComponents != null && subComponents.isNotEmpty) {
+          studentAssList = [];
+          for (var subComp in subComponents) {
+            if (subComp.id == null) continue;
+            final subValKey = "$studentId-ass_part_${subComp.id}";
+            final rawText = _marksControllers[subValKey]?.text.trim();
+            final num? obtained = (rawText != null && rawText.isNotEmpty) ? num.tryParse(rawText) : null;
+
+            studentAssList.add({
+              "part_id": subComp.id,
+              "part_name": subComp.partName,
+              "max_marks": subComp.maxMarks,
+              "obtained_marks": obtained,
+            });
+          }
+        }
+
         entries.add(MarksEntry(
           studentId: studentId,
           subjectId: selectedSubjectId,
@@ -876,6 +1091,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
           aMarks: num.tryParse(_marksControllers["$studentId-a"]?.text ?? ""),
           bMarks: num.tryParse(_marksControllers["$studentId-b"]?.text ?? ""),
           assMarks: num.tryParse(_marksControllers["$studentId-ass"]?.text ?? ""),
+          assComponents: studentAssList,
           pMarks: num.tryParse(_marksControllers["$studentId-p"]?.text ?? ""),
           tMarks: num.tryParse(_marksControllers["$studentId-t"]?.text ?? ""),
           gGrade: _marksControllers["$studentId-g"]?.text.isNotEmpty == true ? _marksControllers["$studentId-g"]?.text : null,

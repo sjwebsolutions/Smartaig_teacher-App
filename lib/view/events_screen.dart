@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../controller/event_controller.dart';
+import '../models/active_event_model.dart';
 import '../models/event_today_scans_model.dart';
 import '../themes/appColors_&_styles/app_Colors.dart';
 import '../themes/appColors_&_styles/text_styles.dart';
@@ -16,6 +17,9 @@ class EventsScreen extends StatelessWidget {
         ? Get.find<EventController>()
         : Get.put(EventController());
 
+    final ActiveEventItem? eventArg = Get.arguments is ActiveEventItem ? Get.arguments as ActiveEventItem : null;
+    final String screenTitle = (eventArg?.title ?? "EVENTS & SCANS").toUpperCase();
+
     return DefaultTabController(
       length: 2,
       child: Container(
@@ -28,7 +32,7 @@ class EventsScreen extends StatelessWidget {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppTopBar(
-            title: "EVENTS & SCANS",
+            title: screenTitle,
             showBack: true,
             backgroundColor: Colors.transparent,
             showDivider: false,
@@ -350,7 +354,7 @@ class EventsScreen extends StatelessWidget {
 
           // Red CANCEL Button
           SizedBox(
-            width: double.infinity,
+            width: cameraSize,
             height: 50,
             child: ElevatedButton.icon(
               onPressed: () => Get.back(),

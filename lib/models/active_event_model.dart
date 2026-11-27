@@ -1,25 +1,74 @@
+bool? _parseBool(dynamic val) {
+  if (val == null) return null;
+  if (val is bool) return val;
+  if (val is num) return val == 1;
+  if (val is String) {
+    final l = val.toLowerCase().trim();
+    return l == 'true' || l == '1';
+  }
+  return false;
+}
+
 class ActiveEventModel {
   bool? success;
   List<ActiveEventItem>? data;
+  LiveTelecast? topLevelLiveTelecast;
 
   ActiveEventModel({
     this.success,
     this.data,
+    this.topLevelLiveTelecast,
   });
 
-  factory ActiveEventModel.fromJson(Map<String, dynamic> json) {
-    return ActiveEventModel(
-      success: json['success'] as bool?,
-      data: (json['data'] as List?)
-          ?.map((e) => ActiveEventItem.fromJson(e as Map<String, dynamic>))
-          .toList(),
-    );
+  factory ActiveEventModel.fromJson(dynamic json) {
+    if (json is List) {
+      return ActiveEventModel(
+        success: true,
+        data: json.map((e) => ActiveEventItem.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+    }
+    if (json is Map<String, dynamic>) {
+      final listData = json['data'] ?? json['events'] ?? json['active_events'];
+
+      LiveTelecast? topLt;
+      if (json['live_telecast'] != null && json['live_telecast'] is Map<String, dynamic>) {
+        topLt = LiveTelecast.fromJson(json['live_telecast'] as Map<String, dynamic>);
+      }
+
+      List<ActiveEventItem>? items;
+      if (listData is List) {
+        items = listData.map((e) => ActiveEventItem.fromJson(e as Map<String, dynamic>)).toList();
+      }
+
+      if (topLt != null) {
+        items ??= [];
+        if (items.isEmpty) {
+          items.add(ActiveEventItem(
+            id: 0,
+            title: topLt.title ?? "Live Telecast",
+            liveTelecast: topLt,
+          ));
+        } else {
+          if (items.first.liveTelecast == null) {
+            items.first.liveTelecast = topLt;
+          }
+        }
+      }
+
+      return ActiveEventModel(
+        success: _parseBool(json['success']) ?? _parseBool(json['status']) ?? true,
+        data: items,
+        topLevelLiveTelecast: topLt,
+      );
+    }
+    return ActiveEventModel(success: false, data: []);
   }
 
   Map<String, dynamic> toJson() {
     return {
       'success': success,
       'data': data?.map((e) => e.toJson()).toList(),
+      'live_telecast': topLevelLiveTelecast?.toJson(),
     };
   }
 }
@@ -68,26 +117,28 @@ class ActiveEventItem {
       id: json['id'] is num
           ? (json['id'] as num).toInt()
           : int.tryParse(json['id']?.toString() ?? ''),
-      eventCode: json['event_code']?.toString(),
+      eventCode: (json['event_code'] ?? json['eventCode'])?.toString(),
       title: json['title']?.toString(),
-      subTitle: json['sub_title']?.toString(),
+      subTitle: (json['sub_title'] ?? json['subTitle'])?.toString(),
       venue: json['venue']?.toString(),
-      startDate: json['start_date']?.toString(),
-      endDate: json['end_date']?.toString(),
-      startTime: json['start_time']?.toString(),
-      endTime: json['end_time']?.toString(),
-      registrationDeadline: json['registration_deadline']?.toString(),
+      startDate: (json['start_date'] ?? json['startDate'])?.toString(),
+      endDate: (json['end_date'] ?? json['endDate'])?.toString(),
+      startTime: (json['start_time'] ?? json['startTime'])?.toString(),
+      endTime: (json['end_time'] ?? json['endTime'])?.toString(),
+      registrationDeadline: (json['registration_deadline'] ?? json['registrationDeadline'])?.toString(),
       maxGuestsPerStudent: json['max_guests_per_student'] is num
           ? (json['max_guests_per_student'] as num).toInt()
-          : int.tryParse(json['max_guests_per_student']?.toString() ?? ''),
-      requiresApproval: json['requires_approval'] as bool?,
-      requireAadhaar: json['require_aadhaar'] as bool?,
-      requirePhoto: json['require_photo'] as bool?,
-      allowMultipleCheckins: json['allow_multiple_checkins'] as bool?,
-      bannerUrl: json['banner_url']?.toString(),
-      liveTelecast: json['live_telecast'] != null
+          : int.tryParse((json['max_guests_per_student'] ?? json['maxGuestsPerStudent'])?.toString() ?? ''),
+      requiresApproval: _parseBool(json['requires_approval'] ?? json['requiresApproval']),
+      requireAadhaar: _parseBool(json['require_aadhaar'] ?? json['requireAadhaar']),
+      requirePhoto: _parseBool(json['require_photo'] ?? json['requirePhoto']),
+      allowMultipleCheckins: _parseBool(json['allow_multiple_checkins'] ?? json['allowMultipleCheckins']),
+      bannerUrl: (json['banner_url'] ?? json['bannerUrl'])?.toString(),
+      liveTelecast: json['live_telecast'] != null && json['live_telecast'] is Map<String, dynamic>
           ? LiveTelecast.fromJson(json['live_telecast'] as Map<String, dynamic>)
-          : null,
+          : (json['liveTelecast'] != null && json['liveTelecast'] is Map<String, dynamic>
+              ? LiveTelecast.fromJson(json['liveTelecast'] as Map<String, dynamic>)
+              : null),
     );
   }
 
@@ -112,6 +163,17 @@ class ActiveEventItem {
       'live_telecast': liveTelecast?.toJson(),
     };
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ActiveEventItem &&
+          runtimeType == other.runtimeType &&
+          id != null &&
+          id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 class LiveTelecast {
@@ -135,13 +197,13 @@ class LiveTelecast {
 
   factory LiveTelecast.fromJson(Map<String, dynamic> json) {
     return LiveTelecast(
-      isLive: json['is_live'] as bool?,
-      youtubeUrl: json['youtube_url']?.toString(),
-      youtubeVideoId: json['youtube_video_id']?.toString(),
-      embedUrl: json['embed_url']?.toString(),
+      isLive: _parseBool(json['is_live'] ?? json['isLive']),
+      youtubeUrl: (json['youtube_url'] ?? json['youtubeUrl'])?.toString(),
+      youtubeVideoId: (json['youtube_video_id'] ?? json['youtubeVideoId'])?.toString(),
+      embedUrl: (json['embed_url'] ?? json['embedUrl'])?.toString(),
       title: json['title']?.toString(),
-      startedAt: json['started_at']?.toString(),
-      endedAt: json['ended_at']?.toString(),
+      startedAt: (json['started_at'] ?? json['startedAt'])?.toString(),
+      endedAt: (json['ended_at'] ?? json['endedAt'])?.toString(),
     );
   }
 

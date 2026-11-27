@@ -91,6 +91,9 @@ class Components {
   dynamic bMax;
   bool? assEnabled;
   dynamic assMax;
+  bool? assReadonly;
+  bool? hasAssBreakup;
+  List<AssSubjectComponent>? assComponents;
   bool? pEnabled;
   dynamic pMax;
   bool? tEnabled;
@@ -116,11 +119,53 @@ class Components {
     bMax = json['b_max'];
     assEnabled = _parseBool(json['ass_enabled']) || json['ass_max'] != null;
     assMax = json['ass_max'];
+    assReadonly = _parseBool(json['ass_readonly']);
+    hasAssBreakup = _parseBool(json['has_ass_breakup']);
+    if (json['ass_components'] != null && json['ass_components'] is List) {
+      assComponents = <AssSubjectComponent>[];
+      for (var v in json['ass_components']) {
+        if (v is Map<String, dynamic>) {
+          assComponents!.add(AssSubjectComponent.fromJson(v));
+        } else if (v is Map) {
+          assComponents!.add(AssSubjectComponent.fromJson(Map<String, dynamic>.from(v)));
+        }
+      }
+    }
     pEnabled = _parseBool(json['p_enabled']);
     pMax = json['p_max'];
     tEnabled = _parseBool(json['t_enabled']);
     tMax = json['t_max'];
     gEnabled = _parseBool(json['g_enabled']);
+  }
+}
+
+class AssSubjectComponent {
+  int? id;
+  String? partName;
+  dynamic maxMarks;
+  int? sortingOrder;
+
+  AssSubjectComponent({
+    this.id,
+    this.partName,
+    this.maxMarks,
+    this.sortingOrder,
+  });
+
+  AssSubjectComponent.fromJson(Map<String, dynamic> json) {
+    id = int.tryParse(json['id']?.toString() ?? json['part_id']?.toString() ?? "");
+    partName = json['part_name']?.toString() ?? json['name']?.toString();
+    maxMarks = json['max_marks'];
+    sortingOrder = int.tryParse(json['sorting_order']?.toString() ?? "");
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['part_name'] = partName;
+    data['max_marks'] = maxMarks;
+    data['sorting_order'] = sortingOrder;
+    return data;
   }
 }
 
@@ -261,6 +306,7 @@ class StudentSubjectMark {
   String? aMarks;
   String? bMarks;
   String? assMarks;
+  List<StudentAssComponent>? assComponents;
   String? pMarks;
   String? tMarks;
   String? gGrade;
@@ -276,6 +322,7 @@ class StudentSubjectMark {
     this.aMarks,
     this.bMarks,
     this.assMarks,
+    this.assComponents,
     this.pMarks,
     this.tMarks,
     this.gGrade,
@@ -292,6 +339,18 @@ class StudentSubjectMark {
     aMarks = json['a_marks']?.toString() ?? json['a']?.toString();
     bMarks = json['b_marks']?.toString() ?? json['b']?.toString();
     assMarks = json['ass_marks']?.toString() ?? json['ass']?.toString() ?? json['assessment_marks']?.toString();
+    
+    if (json['ass_components'] != null && json['ass_components'] is List) {
+      assComponents = <StudentAssComponent>[];
+      for (var v in json['ass_components']) {
+        if (v is Map<String, dynamic>) {
+          assComponents!.add(StudentAssComponent.fromJson(v));
+        } else if (v is Map) {
+          assComponents!.add(StudentAssComponent.fromJson(Map<String, dynamic>.from(v)));
+        }
+      }
+    }
+
     pMarks = json['p_marks']?.toString() ?? json['p']?.toString() ?? json['practical_marks']?.toString();
     tMarks = json['t_marks']?.toString() ?? json['t']?.toString() ?? json['total_marks']?.toString() ?? json['total']?.toString();
     gGrade = json['g_grade']?.toString() ?? json['g']?.toString();
@@ -299,6 +358,36 @@ class StudentSubjectMark {
     gradeId = json['grade_id']?.toString();
     totalMarks = json['total_marks']?.toString() ?? json['total']?.toString();
     remarks = json['remarks']?.toString();
+  }
+}
+
+class StudentAssComponent {
+  int? partId;
+  String? partName;
+  dynamic maxMarks;
+  dynamic obtainedMarks;
+
+  StudentAssComponent({
+    this.partId,
+    this.partName,
+    this.maxMarks,
+    this.obtainedMarks,
+  });
+
+  StudentAssComponent.fromJson(Map<String, dynamic> json) {
+    partId = int.tryParse(json['part_id']?.toString() ?? json['id']?.toString() ?? "");
+    partName = json['part_name']?.toString() ?? json['name']?.toString();
+    maxMarks = json['max_marks'];
+    obtainedMarks = json['obtained_marks'] ?? json['obtained'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['part_id'] = partId;
+    data['part_name'] = partName;
+    data['max_marks'] = maxMarks;
+    data['obtained_marks'] = obtainedMarks;
+    return data;
   }
 }
 

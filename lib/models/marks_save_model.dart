@@ -38,6 +38,7 @@ class MarksEntry {
   dynamic aMarks;
   dynamic bMarks;
   dynamic assMarks;
+  List<dynamic>? assComponents;
   dynamic pMarks;
   dynamic tMarks;
   String? gGrade;
@@ -53,6 +54,7 @@ class MarksEntry {
       this.aMarks,
       this.bMarks,
       this.assMarks,
+      this.assComponents,
       this.pMarks,
       this.tMarks,
       this.gGrade,
@@ -69,6 +71,9 @@ class MarksEntry {
     data['a_marks'] = aMarks;
     data['b_marks'] = bMarks;
     data['ass_marks'] = assMarks;
+    if (assComponents != null) {
+      data['ass_components'] = assComponents;
+    }
     data['p_marks'] = pMarks;
     data['t_marks'] = tMarks;
     data['g_grade'] = gGrade;

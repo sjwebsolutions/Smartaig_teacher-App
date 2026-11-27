@@ -53,12 +53,12 @@ class AcademicModuleGrid extends StatelessWidget {
         ModuleCategory(
           title: "Attendance Management",
           icon: Icons.school_rounded,
-          color: const Color(0xFF6366F1), // Indigo
+          color: const Color(0xFF4F46E5), // Indigo
           items: [
             ModuleItem(
               title: "Attendance",
               icon: Icons.assignment_turned_in_rounded,
-              color: const Color(0xFF6366F1),
+              color: const Color(0xFF4F46E5),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/classList');
@@ -67,7 +67,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Scan Attendance",
               icon: Icons.qr_code_scanner_rounded,
-              color: const Color(0xFF059669),
+              color: const Color(0xFF16A34A),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/studentQrScanner');
@@ -110,7 +110,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Date Sheet",
               icon: Icons.calendar_month_rounded,
-              color: const Color(0xFF0EA5E9),
+              color: const Color(0xFF0284C7),
               isEnabled: true,
               badgeCount: dateSheetController.dateSheets.length,
               onTap: () {
@@ -127,7 +127,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Syllabus",
               icon: Icons.library_books_rounded,
-              color: const Color(0xFF8B5CF6),
+              color: const Color(0xFF9333EA),
               isEnabled: true,
               badgeCount: syllabusController.teacherSyllabusList.length,
               onTap: () {
@@ -137,7 +137,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Homework",
               icon: Icons.menu_book_rounded,
-              color: const Color(0xFFF59E0B),
+              color: const Color(0xFFEA580C),
               isEnabled: true,
               badgeCount: homeworkController.homeworkList.length,
               onTap: () {
@@ -147,7 +147,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Marks Entry",
               icon: Icons.edit_note_rounded,
-              color: const Color(0xFF10B981),
+              color: const Color(0xFF059669),
               isEnabled: true,
               badgeCount: marksController.marksEntries.length,
               onTap: () {
@@ -183,7 +183,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Admit Card Scan",
               icon: Icons.qr_code_scanner_rounded,
-              color: const Color(0xFF0284C7),
+              color: const Color(0xFF2563EB),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/admitCardScanner');
@@ -199,7 +199,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Announcement",
               icon: Icons.campaign_rounded,
-              color: Colors.blue,
+              color: const Color(0xFF0EA5E9),
               isEnabled: true,
               badgeCount: announcementController.announcements.value?.data?.length ?? 0,
               onTap: () {
@@ -220,7 +220,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Get Pass",
               icon: Icons.badge_rounded,
-              color: const Color(0xFF14B8A6),
+              color: const Color(0xFF0D9488),
               isEnabled: true,
               badgeCount: gatePassController.gatePasses.length,
               onTap: () {
@@ -230,10 +230,19 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Verify E-Pass",
               icon: Icons.event_rounded,
-              color: const Color(0xFF8B5CF6),
+              color: const Color(0xFF7C3AED),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/events');
+              },
+            ),
+            ModuleItem(
+              title: "Event Entry",
+              icon: Icons.confirmation_number_rounded,
+              color: const Color(0xFFD946EF),
+              isEnabled: true,
+              onTap: () {
+                Get.toNamed('/eventEntry');
               },
             ),
           ],

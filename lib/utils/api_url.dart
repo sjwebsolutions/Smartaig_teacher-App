@@ -51,6 +51,12 @@ class ApiUrls {
   static const String eventTodayScans = "$baseUrl/events/passes/today-scans";
   static const String eventScanPass = "$baseUrl/events/passes/scan";
   static const String eventCheckInPass = "$baseUrl/events/passes/check-in";
+  static const String activeEvents = "$baseUrl/events/active";
+  static const String eventSearchStudents = "$baseUrl/events/passes/search-students";
+  static const String eventStoreEntry = "$baseUrl/events/passes/store-entry";
+  static const String eventIssueWalkIn = "$baseUrl/events/passes/issue-walk-in";
+  static const String eventPassApplications = "$baseUrl/events/passes/applications";
+  static const String eventUpdatePassStatus = "$baseUrl/events/passes/update-status";
 
   static String syllabus(int studentId) => "https://smartaig.com/api/v1/students/$studentId/syllabus";
 }

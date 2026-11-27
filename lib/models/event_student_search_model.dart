@@ -92,26 +92,40 @@ class EventStudentItem {
   factory EventStudentItem.fromJson(Map<String, dynamic> json) {
     return EventStudentItem(
       id: json['id'] is num ? (json['id'] as num).toInt() : int.tryParse(json['id']?.toString() ?? ''),
-      studentName: json['student_name']?.toString(),
+      studentName: json['student_name']?.toString() ?? json['name']?.toString(),
       admissionNumber: json['admission_number']?.toString() ?? json['admission_no']?.toString(),
       rollNo: json['roll_no']?.toString(),
       studentUniqueId: json['student_unique_id']?.toString(),
-      className: json['class_name']?.toString(),
-      sectionName: json['section_name']?.toString(),
+      className: json['class_name']?.toString() ?? json['class']?.toString(),
+      sectionName: json['section_name']?.toString() ?? json['section']?.toString(),
       streamName: json['stream_name']?.toString(),
       fatherName: json['father_name']?.toString(),
-      fatherMobile: json['father_mobile']?.toString(),
+      fatherMobile: json['father_mobile']?.toString() ?? json['father_phone']?.toString(),
       motherName: json['mother_name']?.toString(),
-      motherMobile: json['mother_mobile']?.toString(),
-      whatsappNo: json['whatsapp_no']?.toString(),
-      studentAadhaar: json['student_aadhaar']?.toString(),
+      motherMobile: json['mother_mobile']?.toString() ?? json['mother_phone']?.toString(),
+      whatsappNo: json['whatsapp_no']?.toString() ?? json['mobile_no']?.toString(),
+      studentAadhaar: json['student_aadhaar']?.toString() ?? json['aadhaar_no']?.toString() ?? json['aadhaar_number']?.toString(),
       fatherAadhaar: json['father_aadhaar']?.toString(),
       motherAadhaar: json['mother_aadhaar']?.toString(),
-      studentPhotoUrl: json['student_photo_url']?.toString(),
-      studentPhotoPath: json['student_photo_path']?.toString(),
-      fatherPhotoUrl: json['father_photo_url']?.toString(),
+      studentPhotoUrl: json['student_photo_url']?.toString() ??
+          json['student_photo']?.toString() ??
+          json['student_image']?.toString() ??
+          json['photo_url']?.toString() ??
+          json['photo']?.toString() ??
+          json['image_url']?.toString() ??
+          json['image']?.toString() ??
+          json['profile_photo']?.toString() ??
+          json['profile_photo_url']?.toString(),
+      studentPhotoPath: json['student_photo_path']?.toString() ??
+          json['photo_path']?.toString() ??
+          json['image_path']?.toString(),
+      fatherPhotoUrl: json['father_photo_url']?.toString() ??
+          json['father_photo']?.toString() ??
+          json['father_image']?.toString(),
       fatherPhotoPath: json['father_photo_path']?.toString(),
-      motherPhotoUrl: json['mother_photo_url']?.toString(),
+      motherPhotoUrl: json['mother_photo_url']?.toString() ??
+          json['mother_photo']?.toString() ??
+          json['mother_image']?.toString(),
       motherPhotoPath: json['mother_photo_path']?.toString(),
       passExists: json['pass_exists'] is bool ? json['pass_exists'] : (json['pass_exists']?.toString() == 'true' || json['pass_exists'] == 1),
       passId: json['pass_id'],
@@ -119,6 +133,45 @@ class EventStudentItem {
       approvalStatus: json['approval_status']?.toString(),
       checkinStatus: json['checkin_status']?.toString(),
     );
+  }
+
+  String? get formattedStudentPhotoUrl {
+    final raw = studentPhotoUrl ?? studentPhotoPath;
+    if (raw == null || raw.trim().isEmpty) return null;
+    final trimmed = raw.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    if (trimmed.startsWith('/')) {
+      return 'https://smartaig.com$trimmed';
+    }
+    return 'https://smartaig.com/$trimmed';
+  }
+
+  String? get formattedFatherPhotoUrl {
+    final raw = fatherPhotoUrl ?? fatherPhotoPath;
+    if (raw == null || raw.trim().isEmpty) return null;
+    final trimmed = raw.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    if (trimmed.startsWith('/')) {
+      return 'https://smartaig.com$trimmed';
+    }
+    return 'https://smartaig.com/$trimmed';
+  }
+
+  String? get formattedMotherPhotoUrl {
+    final raw = motherPhotoUrl ?? motherPhotoPath;
+    if (raw == null || raw.trim().isEmpty) return null;
+    final trimmed = raw.trim();
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    if (trimmed.startsWith('/')) {
+      return 'https://smartaig.com$trimmed';
+    }
+    return 'https://smartaig.com/$trimmed';
   }
 
   Map<String, dynamic> toJson() {

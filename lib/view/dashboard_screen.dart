@@ -7,6 +7,10 @@ import 'package:share_plus/share_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:webview_flutter/webview_flutter.dart';
+import 'package:youtube_player_flutter/youtube_player_flutter.dart';
+
+import '../models/active_event_model.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/banner_controller.dart';
 import '../controller/announcement_controller.dart';
@@ -20,6 +24,7 @@ import '../controller/time_table_controller.dart';
 import '../controller/gate_pass_controller.dart';
 import '../controller/invigilator_controller.dart';
 import '../controller/leave_controller.dart';
+import '../controller/event_entry_controller.dart';
 import '../themes/appColors_&_styles/app_Colors.dart';
 import '../themes/appColors_&_styles/text_styles.dart';
 import '../themes/app_bar/app_top_bar.dart';
@@ -47,6 +52,9 @@ class DashboardScreen extends StatelessWidget {
     final NotificationController notificationController = Get.isRegistered<NotificationController>()
         ? Get.find<NotificationController>()
         : Get.put(NotificationController());
+    final EventEntryController eventEntryController = Get.isRegistered<EventEntryController>()
+        ? Get.find<EventEntryController>()
+        : Get.put(EventEntryController());
 
     final mediaQuery = MediaQuery.of(context);
     final double screenWidth = mediaQuery.size.width;
@@ -129,6 +137,7 @@ class DashboardScreen extends StatelessWidget {
                 if (Get.isRegistered<LeaveController>()) {
                   await Get.find<LeaveController>().fetchLeaves();
                 }
+                await eventEntryController.fetchActiveEvents();
               },
               color: AppColors.primary,
               child: hasError
@@ -201,6 +210,7 @@ class DashboardScreen extends StatelessWidget {
                             _buildAnnouncementDropdownCard(context, announcementController, kCardMargin),
                             const SizedBox(height: 8),
                             _buildTeacherInfoCard(context, dashboardController, kCardMargin, kCardPadding),
+                            _buildLiveTelecastCard(context, eventEntryController, kCardMargin),
                             const SizedBox(height: 8),
                             _buildAttendanceCard(dashboardController, kCardMargin, kCardPadding),
                             _buildStudentLeavesCard(dashboardController, kCardMargin),
@@ -217,6 +227,278 @@ class DashboardScreen extends StatelessWidget {
         ),
       );
     });
+  }
+
+  String? _extractYouTubeVideoId(LiveTelecast? telecast) {
+    if (telecast == null) return null;
+
+    final videoId = telecast.youtubeVideoId?.trim();
+    if (videoId != null && videoId.isNotEmpty) {
+      return videoId;
+    }
+
+    final rawUrls = [telecast.embedUrl, telecast.youtubeUrl];
+    for (final raw in rawUrls) {
+      if (raw != null && raw.trim().isNotEmpty) {
+        final regExp = RegExp(
+          r'(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:[^\/\n\s]+\/\S+\/|(?:v|e(?:mbed)?)\/|\S*?[?&]v=|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})',
+          caseSensitive: false,
+        );
+        final match = regExp.firstMatch(raw.trim());
+        if (match != null && match.groupCount >= 1) {
+          return match.group(1);
+        }
+      }
+    }
+    return null;
+  }
+
+  Widget _buildLiveTelecastCard(BuildContext context, EventEntryController controller, EdgeInsets margin) {
+    return Obx(() {
+      final liveEvents = controller.activeEvents.where((e) {
+        final lt = e.liveTelecast;
+        if (lt == null) return false;
+        final bool isLive = lt.isLive == true;
+        final bool hasVideo = (lt.youtubeVideoId != null && lt.youtubeVideoId!.trim().isNotEmpty) ||
+            (lt.youtubeUrl != null && lt.youtubeUrl!.trim().isNotEmpty) ||
+            (lt.embedUrl != null && lt.embedUrl!.trim().isNotEmpty);
+        return isLive && hasVideo;
+      }).toList();
+
+      if (liveEvents.isEmpty) {
+        controller.isInlinePlaying.value = false;
+        return const SizedBox.shrink();
+      }
+
+      final event = liveEvents.first;
+      final telecast = event.liveTelecast;
+      final String title = telecast?.title ?? event.title ?? "Live Telecast";
+      final String? bannerUrl = event.bannerUrl;
+      final String? videoId = _extractYouTubeVideoId(telecast);
+      final String? embedUrl = telecast?.embedUrl;
+      final bool hasVideo = (videoId != null && videoId.isNotEmpty) ||
+          (embedUrl != null && embedUrl.isNotEmpty) ||
+          (telecast?.youtubeUrl != null && telecast!.youtubeUrl!.isNotEmpty);
+
+      return Column(
+        children: [
+          const SizedBox(height: 8),
+          Container(
+            margin: margin,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.05),
+                width: 1,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Top Header Row (Icon, Title, LIVE Pill Badge)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFE4E6),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.smart_display_rounded,
+                          color: Color(0xFFE11D48),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          title,
+                          style: const TextStyle(
+                            color: Color(0xFF0F172A),
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFE4E6),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFE11D48),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            const Text(
+                              "LIVE",
+                              style: TextStyle(
+                                color: Color(0xFFE11D48),
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Center Video Stream Frame (Embedded directly via native WebView / YoutubePlayer)
+                Builder(
+                  builder: (context) {
+                    if (hasVideo) {
+                      return AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: AppLiveVideoPlayer(
+                          videoId: videoId,
+                          embedUrl: embedUrl,
+                        ),
+                      );
+                    } else if (bannerUrl != null && bannerUrl.isNotEmpty) {
+                      return AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: CachedNetworkImage(
+                          imageUrl: bannerUrl,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          placeholder: (context, url) => Container(
+                            color: Colors.black.withValues(alpha: 0.3),
+                            child: const Center(
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFFE11D48)),
+                            ),
+                          ),
+                          errorWidget: (context, url, error) => _buildLiveBannerFallback(),
+                        ),
+                      );
+                    } else {
+                      return _buildLiveBannerFallback();
+                    }
+                  },
+                ),
+
+                // Bottom Footer Bar (Red dot + "Live Telecast" label & Fullscreen button)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFFE11D48),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            "Live Telecast",
+                            style: TextStyle(
+                              color: Color(0xFF334155),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (hasVideo)
+                        GestureDetector(
+                          onTap: () {
+                            Get.to(
+                              () => FullScreenLiveVideoPage(
+                                title: title,
+                                videoId: videoId,
+                                embedUrl: embedUrl,
+                              ),
+                            );
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF1F5F9),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.fullscreen_rounded,
+                                  color: Color(0xFF475569),
+                                  size: 18,
+                                ),
+                                SizedBox(width: 4),
+                                Text(
+                                  "Full Screen",
+                                  style: TextStyle(
+                                    color: Color(0xFF475569),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildLiveBannerFallback() {
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Container(
+        width: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF1E1B4B), Color(0xFF312E81)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Center(
+          child: Icon(
+            Icons.live_tv_rounded,
+            size: 40,
+            color: Colors.white.withValues(alpha: 0.3),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildTeacherInfoCard(BuildContext context, DashboardController controller, EdgeInsets margin, EdgeInsets padding) {
@@ -1486,6 +1768,176 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class AppLiveVideoPlayer extends StatefulWidget {
+  final String? videoId;
+  final String? embedUrl;
+
+  const AppLiveVideoPlayer({
+    super.key,
+    this.videoId,
+    this.embedUrl,
+  });
+
+  @override
+  State<AppLiveVideoPlayer> createState() => _AppLiveVideoPlayerState();
+}
+
+class _AppLiveVideoPlayerState extends State<AppLiveVideoPlayer> {
+  YoutubePlayerController? _youtubeController;
+  WebViewController? _webController;
+  bool _isLoadingWeb = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _initPlayer();
+  }
+
+  @override
+  void didUpdateWidget(covariant AppLiveVideoPlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.videoId != widget.videoId || oldWidget.embedUrl != widget.embedUrl) {
+      _disposeCurrent();
+      _initPlayer();
+    }
+  }
+
+  void _disposeCurrent() {
+    _youtubeController?.dispose();
+    _youtubeController = null;
+    _webController = null;
+  }
+
+  @override
+  void dispose() {
+    _disposeCurrent();
+    super.dispose();
+  }
+
+  void _initPlayer() {
+    final vId = widget.videoId?.trim();
+    if (vId != null && vId.isNotEmpty) {
+      _youtubeController = YoutubePlayerController(
+        initialVideoId: vId,
+        flags: const YoutubePlayerFlags(
+          autoPlay: true,
+          mute: true,
+          isLive: true,
+          forceHD: false,
+          enableCaption: false,
+        ),
+      );
+      return;
+    }
+
+    final safeUrl = (widget.embedUrl ?? '').trim();
+    if (safeUrl.isNotEmpty) {
+      _webController = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setBackgroundColor(Colors.black)
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onPageStarted: (String url) {
+              if (mounted) setState(() => _isLoadingWeb = true);
+            },
+            onPageFinished: (String url) {
+              if (mounted) setState(() => _isLoadingWeb = false);
+            },
+            onNavigationRequest: (NavigationRequest request) {
+              return NavigationDecision.prevent;
+            },
+          ),
+        )
+        ..loadRequest(
+          Uri.parse(safeUrl),
+          headers: const {'Referer': 'https://www.youtube.com'},
+        );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_youtubeController != null) {
+      return YoutubePlayer(
+        controller: _youtubeController!,
+        showVideoProgressIndicator: true,
+        progressIndicatorColor: const Color(0xFFE11D48),
+        progressColors: const ProgressBarColors(
+          playedColor: Color(0xFFE11D48),
+          handleColor: Color(0xFFE11D48),
+        ),
+      );
+    }
+
+    if (_webController != null) {
+      return Container(
+        color: Colors.black,
+        child: Stack(
+          children: [
+            WebViewWidget(controller: _webController!),
+            if (_isLoadingWeb)
+              const Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Color(0xFFE11D48),
+                ),
+              ),
+          ],
+        ),
+      );
+    }
+
+    return Container(color: Colors.black);
+  }
+}
+
+class FullScreenLiveVideoPage extends StatelessWidget {
+  final String title;
+  final String? videoId;
+  final String? embedUrl;
+
+  const FullScreenLiveVideoPage({
+    super.key,
+    required this.title,
+    this.videoId,
+    this.embedUrl,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white),
+          onPressed: () => Get.back(),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: AppLiveVideoPlayer(
+              videoId: videoId,
+              embedUrl: embedUrl,
+            ),
+          ),
         ),
       ),
     );

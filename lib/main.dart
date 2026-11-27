@@ -59,7 +59,9 @@ import 'modules/admit_card_scanner_module.dart';
 import 'view/leaves_screen.dart';
 import 'view/events_screen.dart';
 import 'view/event_pass_detail_screen.dart';
-import 'view/event_check_in_result_screen.dart';
+import 'view/event_entry_screen.dart';
+import 'view/event_student_search_screen.dart';
+import 'view/event_create_entry_screen.dart';
 import 'modules/leave_module.dart';
 import 'modules/event_module.dart';
 import 'view/student_leave_screen.dart';
@@ -163,8 +165,8 @@ class _MyAppState extends State<MyApp> {
         "Suraksha ke liye screenshot lena mana hai.",
         style: TextStyle(color: Colors.white, fontSize: 14),
       ),
-      snackPosition: SnackPosition.TOP, // Ye force karega message ko top par
-      backgroundColor: const Color(0xFFEF4444), // Solid Red
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: const Color(0xFFEF4444),
       margin: EdgeInsets.zero,
       borderRadius: 0,
       icon: const Icon(Icons.security_rounded, color: Colors.white, size: 28),
@@ -401,8 +403,16 @@ class _MyAppState extends State<MyApp> {
           page: () => const EventPassDetailScreen(),
         ),
         GetPage(
-          name: '/eventCheckInResult',
-          page: () => const EventCheckInResultScreen(),
+          name: '/eventEntry',
+          page: () => const EventEntryScreen(),
+        ),
+        GetPage(
+          name: '/eventStudentSearch',
+          page: () => const EventStudentSearchScreen(),
+        ),
+        GetPage(
+          name: '/eventCreateEntry',
+          page: () => const EventCreateEntryScreen(),
         ),
       ],
     );
