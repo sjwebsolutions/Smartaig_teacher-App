@@ -212,12 +212,17 @@ class MarksController extends GetxController {
         selectedSectionId.value != null &&
         (!needsStream || streamSelected)) {
       fetchStudents();
+    } else {
+      isStudentsLoading.value = false;
     }
   }
 
   Future<void> fetchStudents({bool force = false}) async {
     final currentKey = "${selectedExamTypeId.value}_${selectedClassId.value}_${selectedSectionId.value}_${selectedStreamId.value}";
-    if (!force && _lastFetchKey == currentKey && studentsList.isNotEmpty) return;
+    if (!force && _lastFetchKey == currentKey && studentsList.isNotEmpty) {
+      isStudentsLoading.value = false;
+      return;
+    }
     _lastFetchKey = currentKey;
 
     try {

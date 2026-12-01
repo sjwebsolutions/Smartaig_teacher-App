@@ -159,6 +159,18 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     if (marksController.marksEntries.isEmpty) {
       marksController.fetchMarksEntries();
     }
+
+    final arguments = Get.arguments;
+    if (arguments != null && arguments is Map && arguments['fromViewMarks'] == true) {
+      final String? targetClassId = arguments['classId']?.toString();
+      if (targetClassId != null && targetClassId.isNotEmpty) {
+        marksController.isStudentsLoading.value = true;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          marksController.selectedClassId.value = targetClassId;
+          marksController.fetchStudents(force: true);
+        });
+      }
+    }
     
     // Reset controllers when subject or section changes
     everAll([marksController.selectedSubjectId, marksController.selectedSectionId], (_) {
@@ -216,7 +228,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
         if (marksController.isLoading.value || 
             marksController.isClassesLoading.value || 
             marksController.isStudentsLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator(color: AppColors.primary));
         }
         return SingleChildScrollView(
           child: Padding(
@@ -411,19 +423,12 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
 
               final components = selectedSubject?.components;
               final String? subName = selectedSubject?.name;
-              final bool isPunjabiSubject = subName != null &&
-                  (subName.toLowerCase().contains('punjabi') ||
-                   subName.toLowerCase().contains('punjabi (a)') ||
-                   subName.toLowerCase().contains('punjabi (b)'));
 
-              final bool hasAssBreakup = components?.hasAssBreakup == true ||
-                  (components?.assComponents != null && components!.assComponents!.isNotEmpty);
+              final bool hasAssBreakup = components?.assComponents != null && components!.assComponents!.isNotEmpty;
 
               final bool showAssessment = components != null && (
                   components.assEnabled == true ||
-                  components.assMax != null ||
-                  hasAssBreakup ||
-                  isPunjabiSubject
+                  hasAssBreakup
               );
 
               final bool assReadonly = components?.assReadonly == true || hasAssBreakup;
@@ -502,7 +507,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
 
               // 3. Assessment Sub-components Breakdown Widget
               Widget? assBreakupWidget;
-              if (hasAssBreakup && components != null && components.assComponents != null && components.assComponents!.isNotEmpty) {
+              if (hasAssBreakup) {
                 assBreakupWidget = _buildAssessmentBreakupBox(
                   studentId,
                   components.assComponents!,
@@ -1530,6 +1535,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
             child: DropdownButtonHideUnderline(
               child: DropdownButton<int>(
                 isExpanded: true,
+                itemHeight: null,
                 hint: Text("Choose Exam", style: AppTextStyles.body.copyWith(color: AppColors.grey)),
                 value: exams.any((e) => e.id == marksController.selectedExamTypeId.value)
                     ? marksController.selectedExamTypeId.value
@@ -1540,7 +1546,14 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                 items: exams.map((item) {
                   return DropdownMenuItem<int>(
                     value: item.id,
-                    child: Text(item.datesheetName ?? "", style: AppTextStyles.body),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6.0),
+                      child: Text(
+                        item.datesheetName ?? "",
+                        style: AppTextStyles.body,
+                        softWrap: true,
+                      ),
+                    ),
                   );
                 }).toList(),
                 onChanged: (val) {

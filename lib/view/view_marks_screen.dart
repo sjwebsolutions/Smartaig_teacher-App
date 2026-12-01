@@ -107,6 +107,7 @@ class _ViewMarksScreenState extends State<ViewMarksScreen> {
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<int>(
+                itemHeight: null,
                 value: marksController.marksEntries.any((e) => e.id == marksController.selectedExamTypeId.value)
                     ? marksController.selectedExamTypeId.value
                     : null,
@@ -116,29 +117,33 @@ class _ViewMarksScreenState extends State<ViewMarksScreen> {
                 borderRadius: BorderRadius.circular(12),
                 items: marksController.marksEntries.map((entry) => DropdownMenuItem(
                   value: entry.id,
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.06),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.assignment_outlined, size: 18, color: AppColors.primary),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          entry.datesheetName ?? "",
-                          style: AppTextStyles.body.copyWith(
-                            color: AppColors.black.withValues(alpha: 0.8),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 15,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(8),
                           ),
-                          overflow: TextOverflow.ellipsis,
+                          child: const Icon(Icons.assignment_outlined, size: 18, color: AppColors.primary),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            entry.datesheetName ?? "",
+                            style: AppTextStyles.body.copyWith(
+                              color: AppColors.black.withValues(alpha: 0.8),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                            ),
+                            softWrap: true,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 )).toList(),
                 onChanged: (value) {
@@ -219,10 +224,10 @@ class _ViewMarksScreenState extends State<ViewMarksScreen> {
               ),
               child: InkWell(
                 onTap: () {
-                  marksController.selectedClassId.value = classId;
-                  // If class has streams, we don't pre-select streamId here as there are multiple
-                  marksController.selectedStreamId.value = null; 
-                  Get.toNamed('/marksEntry', arguments: {'fromViewMarks': true});
+                  Get.toNamed('/marksEntry', arguments: {
+                    'fromViewMarks': true,
+                    'classId': classId,
+                  });
                 },
                 borderRadius: BorderRadius.circular(12),
                 child: Padding(

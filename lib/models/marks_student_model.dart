@@ -117,7 +117,7 @@ class Components {
     aMax = json['a_max'];
     bEnabled = _parseBool(json['b_enabled']);
     bMax = json['b_max'];
-    assEnabled = _parseBool(json['ass_enabled']) || json['ass_max'] != null;
+    assEnabled = _parseBool(json['ass_enabled']);
     assMax = json['ass_max'];
     assReadonly = _parseBool(json['ass_readonly']);
     hasAssBreakup = _parseBool(json['has_ass_breakup']);
@@ -130,6 +130,10 @@ class Components {
           assComponents!.add(AssSubjectComponent.fromJson(Map<String, dynamic>.from(v)));
         }
       }
+    }
+    if (assComponents != null && assComponents!.isNotEmpty) {
+      hasAssBreakup = true;
+      assEnabled = true;
     }
     pEnabled = _parseBool(json['p_enabled']);
     pMax = json['p_max'];

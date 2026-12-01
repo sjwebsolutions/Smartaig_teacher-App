@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../api_service/leave_service.dart';
 import '../models/leave_model.dart';
 import '../models/leave_meta_model.dart';
+import 'dashboard_controller.dart';
 
 class LeaveController extends GetxController {
   final LeaveService _service = LeaveService();
@@ -64,6 +65,16 @@ class LeaveController extends GetxController {
   }) async {
     try {
       isLoading.value = true;
+
+      String? schoolCode;
+      try {
+        if (Get.isRegistered<DashboardController>()) {
+          final dashCtrl = Get.find<DashboardController>();
+          schoolCode = dashCtrl.dashboard.value?.data?.school?.id?.toString() ??
+              dashCtrl.dashboard.value?.data?.teacher?.schoolId;
+        }
+      } catch (_) {}
+
       final success = await _service.applyLeave(
         fromDate: fromDate,
         toDate: toDate,
@@ -73,6 +84,7 @@ class LeaveController extends GetxController {
         halfDayEndTime: halfDayEndTime,
         reason: reason,
         attachmentPath: attachmentPath,
+        schoolCode: schoolCode,
       );
       if (success) {
         await fetchLeaves();

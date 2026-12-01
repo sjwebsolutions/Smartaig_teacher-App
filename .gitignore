@@ -55,3 +55,7 @@ iphone_screenshot.png
 .fvm/
 # Widget Preview related
 .widget_preview/
+
+# Secrets
+assets/service-account.json
+

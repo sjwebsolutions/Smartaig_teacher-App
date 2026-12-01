@@ -3,6 +3,7 @@ import '../models/leave_model.dart';
 import '../models/leave_meta_model.dart';
 import '../utils/api_url.dart';
 import '../utils/dio_client.dart';
+import 'direct_fcm_service.dart';
 
 class LeaveService {
   Future<LeaveModel> getLeaves({
@@ -51,6 +52,7 @@ class LeaveService {
     String? halfDayEndTime,
     required String reason,
     String? attachmentPath,
+    String? schoolCode,
   }) async {
     try {
       final Map<String, dynamic> map = {
@@ -85,7 +87,26 @@ class LeaveService {
       );
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        return response.data["success"] ?? true;
+        final bool isSuccess = response.data["success"] ?? true;
+
+        if (isSuccess) {
+          final String cleanCode = (schoolCode ?? "").trim();
+          final String targetTopic = cleanCode.isNotEmpty
+              ? "teacher_leaves_$cleanCode"
+              : "teacher_leaves";
+
+          // Trigger High Importance Direct FCM Push Notification to Admins App of this specific school
+          await DirectFcmService.sendTopicNotification(
+            topic: targetTopic,
+            title: "New Teacher Leave Request 📄",
+            body: "Teacher leave application submitted ($fromDate to $toDate). Reason: $reason",
+            extraData: {
+              "type": "teacher_leave",
+            },
+          );
+        }
+
+        return isSuccess;
       } else {
         throw response.data["message"] ?? "Failed to apply leave";
       }
