@@ -87,10 +87,10 @@ class DashboardScreen extends StatelessWidget {
                   showBack: false,
                   showDivider: false,
                   centerTitle: true,
-                  title: "TEACHER DASHBOARD",
+                  title: "DASHBOARD",
                   leadingWidgets: Builder(
                     builder: (context) => IconButton(
-                      icon: const Icon(Icons.menu_rounded, color: AppColors.primary),
+                      icon: const Icon(Icons.notes_rounded, color: AppColors.primary, size: 28),
                       onPressed: () {
                         Scaffold.of(context).openDrawer();
                       },
@@ -160,7 +160,8 @@ class DashboardScreen extends StatelessWidget {
                                     _getGreeting(),
                                     style: AppTextStyles.h2.copyWith(
                                       fontSize: 14,
-                                      color: AppColors.primary.withValues(alpha: 0.7),
+                                      color: const Color(0xFF6366F1),
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -207,12 +208,12 @@ class DashboardScreen extends StatelessWidget {
                                 ],
                               );
                             }),
-                            _buildAnnouncementDropdownCard(context, announcementController, kCardMargin),
                             const SizedBox(height: 8),
                             _buildTeacherInfoCard(context, dashboardController, kCardMargin, kCardPadding),
                             _buildLiveTelecastCard(context, eventEntryController, kCardMargin),
                             const SizedBox(height: 8),
                             _buildAttendanceCard(dashboardController, kCardMargin, kCardPadding),
+                            _buildAnnouncementDropdownCard(context, announcementController, kCardMargin),
                             _buildStudentLeavesCard(dashboardController, kCardMargin),
                             _buildDutiesSection(dashboardController, kCardMargin),
                             const SizedBox(height: 8),
@@ -725,149 +726,226 @@ class DashboardScreen extends StatelessWidget {
       final announcementList = controller.announcements.value?.data ?? [];
       if (announcementList.isEmpty) return const SizedBox.shrink();
 
+      final List<Map<String, Color>> itemThemes = [
+        {
+          'bg': const Color(0xFFEEF2FF),
+          'border': const Color(0xFFC7D2FE),
+          'tag': const Color(0xFF4F46E5),
+          'iconBg': const Color(0xFFE0E7FF),
+        },
+        {
+          'bg': const Color(0xFFFFFBEB),
+          'border': const Color(0xFFFDE68A),
+          'tag': const Color(0xFFD97706),
+          'iconBg': const Color(0xFFFEF3C7),
+        },
+        {
+          'bg': const Color(0xFFECFDF5),
+          'border': const Color(0xFFA7F3D0),
+          'tag': const Color(0xFF059669),
+          'iconBg': const Color(0xFFD1FAE5),
+        },
+        {
+          'bg': const Color(0xFFFFF1F2),
+          'border': const Color(0xFFFECDD3),
+          'tag': const Color(0xFFE11D48),
+          'iconBg': const Color(0xFFFFE4E6),
+        },
+        {
+          'bg': const Color(0xFFF0FDF4),
+          'border': const Color(0xFFBBF7D0),
+          'tag': const Color(0xFF16A34A),
+          'iconBg': const Color(0xFFDCFCE7),
+        },
+      ];
+
       return Column(
         children: [
           const SizedBox(height: 8),
           Container(
             margin: margin,
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.08),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
-            ),
-          ],
-          border: Border.all(
-            color: AppColors.primary.withValues(alpha: 0.05),
-            width: 1,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Text(
-                "Announcements",
-                style: AppTextStyles.body.copyWith(
-                  color: AppColors.black.withValues(alpha: 0.8),
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
                 ),
+              ],
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.05),
+                width: 1,
               ),
             ),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 74,
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                scrollDirection: Axis.horizontal,
-                itemCount: announcementList.length,
-                itemBuilder: (context, index) {
-                  final item = announcementList[index];
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ...announcementList.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final item = entry.value;
+                  final theme = itemThemes[index % itemThemes.length];
                   final hasImage = item.imageUrl != null && item.imageUrl!.isNotEmpty;
+                  final isLast = index == announcementList.length - 1;
 
-                  return GestureDetector(
-                    onTap: () => _showAnnouncementDetail(context, item, index),
-                    child: Container(
-                      margin: EdgeInsets.only(right: index == announcementList.length - 1 ? 0 : 10),
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.primary.withValues(alpha: 0.15),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Container(
-                        width: 66,
-                        height: 66,
+                  return Column(
+                    children: [
+                      Container(
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.primary.withValues(alpha: 0.05),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              blurRadius: 5,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          color: theme['bg']!,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: theme['border']!,
+                            width: 1,
+                          ),
                         ),
-                        clipBehavior: Clip.antiAlias,
-                        child: hasImage
-                            ? CachedNetworkImage(
-                                imageUrl: item.imageUrl!,
-                                fit: BoxFit.cover,
-                                width: 66,
-                                height: 66,
-                                fadeInDuration: Duration.zero,
-                                fadeOutDuration: Duration.zero,
-                                memCacheWidth: 140,
-                                memCacheHeight: 120,
-                                placeholder: (context, url) => Container(
-                                  color: AppColors.primary.withValues(alpha: 0.05),
-                                  child: const Center(
-                                    child: SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.primary,
-                                      ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    (item.type ?? "ANNOUNCEMENT").toUpperCase(),
+                                    style: TextStyle(
+                                      color: theme['tag']!,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                      letterSpacing: 0.5,
                                     ),
                                   ),
-                                ),
-                                errorWidget: (context, url, error) => const Icon(
-                                  Icons.campaign_rounded,
-                                  color: AppColors.primary,
-                                  size: 28,
-                                ),
-                              )
-                            : const Center(
-                                child: Icon(
-                                  Icons.campaign_rounded,
-                                  color: AppColors.primary,
-                                  size: 28,
-                                ),
+                                  Text(
+                                    item.fromDate ?? "",
+                                    style: TextStyle(
+                                      color: AppColors.black.withValues(alpha: 0.45),
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ),
+                              const SizedBox(height: 8),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  GestureDetector(
+                                    onTap: hasImage
+                                        ? () => _showFullScreenImage(
+                                              context,
+                                              item.imageUrl!,
+                                              title: item.title,
+                                              description: item.description,
+                                            )
+                                        : null,
+                                    child: Container(
+                                      width: 52,
+                                      height: 52,
+                                      decoration: BoxDecoration(
+                                        color: theme['iconBg']!,
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      child: hasImage
+                                          ? CachedNetworkImage(
+                                              imageUrl: item.imageUrl!,
+                                              fit: BoxFit.cover,
+                                              width: 52,
+                                              height: 52,
+                                              fadeInDuration: Duration.zero,
+                                              fadeOutDuration: Duration.zero,
+                                              placeholder: (context, url) => Container(
+                                                color: theme['iconBg']!,
+                                                child: Center(
+                                                  child: CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: theme['tag']!,
+                                                  ),
+                                                ),
+                                              ),
+                                              errorWidget: (context, url, error) => Icon(
+                                                Icons.campaign_rounded,
+                                                color: theme['tag']!,
+                                                size: 26,
+                                              ),
+                                            )
+                                          : Center(
+                                              child: Icon(
+                                                Icons.campaign_rounded,
+                                                color: theme['tag']!,
+                                                size: 26,
+                                              ),
+                                            ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          item.title ?? "Announcement",
+                                          style: const TextStyle(
+                                            color: AppColors.black,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                            height: 1.2,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          item.description ?? "",
+                                          style: TextStyle(
+                                            color: AppColors.black.withValues(alpha: 0.6),
+                                            fontSize: 12,
+                                            height: 1.3,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                       ),
-                    ),
+                      if (!isLast) const SizedBox(height: 10),
+                    ],
                   );
-                },
-              ),
+                }),
+              ],
             ),
-          ],
-        ),
-      ),
-    ],
-  );
-});
+          ),
+        ],
+      );
+    });
   }
 
-  void _showAnnouncementDetail(BuildContext context, dynamic announcement, int index) {
+  void _showFullScreenImage(BuildContext context, String imageUrl, {String? title, String? description}) {
     final RxBool isSharing = false.obs;
-    final String? imageUrl = announcement.imageUrl;
-    final bool hasImage = imageUrl != null && imageUrl.isNotEmpty;
 
-    Future<void> shareAnnouncement() async {
+    Future<void> shareImage() async {
       try {
         isSharing.value = true;
-        if (hasImage) {
-          final directory = await getTemporaryDirectory();
-          final filePath = "${directory.path}/announcement_${announcement.id ?? index}.png";
-          await Dio().download(imageUrl!, filePath);
-          await Share.shareXFiles([XFile(filePath)], text: "${announcement.title ?? ''}\n${announcement.description ?? ''}");
-        } else {
-          await Share.share("${announcement.title ?? ''}\n\n${announcement.description ?? ''}");
-        }
+        final directory = await getTemporaryDirectory();
+        final filePath = "${directory.path}/announcement_share_${DateTime.now().millisecondsSinceEpoch}.png";
+        await Dio().download(imageUrl, filePath);
+        await Share.shareXFiles([XFile(filePath)]);
       } catch (e) {
-        Get.snackbar("Error", "Failed to share: $e",
-            backgroundColor: Colors.red, colorText: Colors.white);
+        Get.snackbar(
+          "Error",
+          "Failed to share image: $e",
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
       } finally {
         isSharing.value = false;
       }
@@ -876,81 +954,96 @@ class DashboardScreen extends StatelessWidget {
     Get.to(
       () => Container(
         decoration: BoxDecoration(
-          gradient: AppGradients.primary(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomCenter,
-          ),
+          gradient: AppGradients.mainGradient,
         ),
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppTopBar(
-            title: announcement.title ?? "Announcement",
-            showBack: true,
+          appBar: AppBar(
             backgroundColor: Colors.transparent,
+            elevation: 0,
+            leading: Center(
+              child: GestureDetector(
+                onTap: () => Get.back(),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 18,
+                      color: Color(0xFF1E293B),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
           body: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (hasImage)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
-                      child: CachedNetworkImage(
-                        imageUrl: imageUrl!,
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        placeholder: (context, url) => const Center(
-                          child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2),
-                        ),
-                        errorWidget: (context, url, error) => const Icon(
-                          Icons.broken_image_rounded,
-                          color: AppColors.primary,
-                          size: 50,
-                        ),
+            child: Stack(
+              children: [
+                Center(
+                  child: InteractiveViewer(
+                    minScale: 0.5,
+                    maxScale: 4.0,
+                    child: CachedNetworkImage(
+                      imageUrl: imageUrl,
+                      fit: BoxFit.contain,
+                      width: double.infinity,
+                      height: double.infinity,
+                      placeholder: (context, url) => const Center(
+                        child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2),
+                      ),
+                      errorWidget: (context, url, error) => const Icon(
+                        Icons.broken_image_rounded,
+                        color: AppColors.primary,
+                        size: 60,
                       ),
                     ),
-                  if (hasImage) const SizedBox(height: 16),
-                  Text(
-                    announcement.title ?? "",
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.black,
-                    ),
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    announcement.description ?? "",
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.4,
-                      color: AppColors.black.withValues(alpha: 0.7),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  Obx(() => ElevatedButton.icon(
-                        onPressed: isSharing.value ? null : shareAnnouncement,
+                ),
+                Positioned(
+                  bottom: 24,
+                  left: 20,
+                  right: 20,
+                  child: Obx(
+                    () => SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton.icon(
+                        onPressed: isSharing.value ? null : shareImage,
                         icon: isSharing.value
                             ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
                               )
-                            : const Icon(Icons.share_rounded, color: Colors.white, size: 18),
+                            : const Icon(Icons.share_rounded, color: Colors.white, size: 20),
                         label: Text(
                           isSharing.value ? "PREPARING..." : "SHARE ANNOUNCEMENT",
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            letterSpacing: 0.5,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          minimumSize: const Size(double.infinity, 48),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          elevation: 6,
+                          shadowColor: AppColors.primary.withValues(alpha: 0.4),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
-                      )),
-                ],
-              ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

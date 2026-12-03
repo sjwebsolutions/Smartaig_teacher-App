@@ -53,12 +53,12 @@ class AcademicModuleGrid extends StatelessWidget {
         ModuleCategory(
           title: "Attendance Management",
           icon: Icons.school_rounded,
-          color: const Color(0xFF4F46E5), // Indigo
+          color: const Color(0xFF2563EB),
           items: [
             ModuleItem(
               title: "Attendance",
               icon: Icons.assignment_turned_in_rounded,
-              color: const Color(0xFF4F46E5),
+              color: const Color(0xFF2563EB),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/classList');
@@ -100,7 +100,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Time Table",
               icon: Icons.schedule_rounded,
-              color: const Color(0xFF8B5CF6),
+              color: const Color(0xFF7C3AED),
               isEnabled: true,
               badgeCount: timeTableController.timeTables.length,
               onTap: () {
@@ -122,7 +122,7 @@ class AcademicModuleGrid extends StatelessWidget {
         ModuleCategory(
           title: "Academic Management",
           icon: Icons.menu_book_rounded,
-          color: const Color(0xFF0D9488), // Teal
+          color: const Color(0xFF0D9488),
           items: [
             ModuleItem(
               title: "Syllabus",
@@ -159,7 +159,7 @@ class AcademicModuleGrid extends StatelessWidget {
         ModuleCategory(
           title: "Exam & Administration",
           icon: Icons.manage_accounts_rounded,
-          color: const Color(0xFF8B5CF6), // Violet
+          color: const Color(0xFF8B5CF6),
           items: [
             ModuleItem(
               title: "Update Student Data",
@@ -173,7 +173,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Invigilator Duties",
               icon: Icons.assignment_ind_rounded,
-              color: const Color(0xFF475569),
+              color: const Color(0xFF0F766E),
               isEnabled: true,
               badgeCount: invigilatorController.duties.value?.data?.fold<int>(0, (sum, item) => sum + (item.upcomingDuties ?? 0)) ?? 0,
               onTap: () {
@@ -183,7 +183,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Admit Card Scan",
               icon: Icons.qr_code_scanner_rounded,
-              color: const Color(0xFF2563EB),
+              color: const Color(0xFF4F46E5),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/admitCardScanner');
@@ -194,7 +194,7 @@ class AcademicModuleGrid extends StatelessWidget {
         ModuleCategory(
           title: "Communication & Media",
           icon: Icons.campaign_rounded,
-          color: const Color(0xFFEC4899), // Pink
+          color: const Color(0xFFEC4899),
           items: [
             ModuleItem(
               title: "Announcement",
@@ -220,7 +220,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Get Pass",
               icon: Icons.badge_rounded,
-              color: const Color(0xFF0D9488),
+              color: const Color(0xFF10B981),
               isEnabled: true,
               badgeCount: gatePassController.gatePasses.length,
               onTap: () {
@@ -230,7 +230,7 @@ class AcademicModuleGrid extends StatelessWidget {
             ModuleItem(
               title: "Verify E-Pass",
               icon: Icons.event_rounded,
-              color: const Color(0xFF7C3AED),
+              color: const Color(0xFF8B5CF6),
               isEnabled: true,
               onTap: () {
                 Get.toNamed('/events');
@@ -318,9 +318,9 @@ class AcademicModuleGrid extends StatelessWidget {
             itemCount: category.items.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: isTablet ? 4 : 3,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: isTablet ? 1.05 : 1.02,
+              mainAxisSpacing: 8,
+              crossAxisSpacing: 8,
+              childAspectRatio: isTablet ? 1.15 : 1.10,
             ),
             itemBuilder: (context, index) {
               final item = category.items[index];
@@ -336,6 +336,7 @@ class AcademicModuleGrid extends StatelessWidget {
     final bool isEnabled = item.isEnabled;
     final int badgeCount = item.badgeCount;
     final bool showBadge = badgeCount > 0;
+    final Color mainColor = isEnabled ? item.color : AppColors.grey;
 
     return Opacity(
       opacity: isEnabled ? 1.0 : 0.6,
@@ -343,11 +344,11 @@ class AcademicModuleGrid extends StatelessWidget {
         onTap: isEnabled ? item.onTap : null,
         child: Container(
           decoration: BoxDecoration(
-            color: (isEnabled ? item.color : AppColors.grey).withValues(alpha: 0.06),
+            color: mainColor.withValues(alpha: 0.11),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: (isEnabled ? item.color : AppColors.grey).withValues(alpha: 0.18),
-              width: 1,
+              color: mainColor.withValues(alpha: 0.28),
+              width: 1.0,
             ),
           ),
           child: Stack(
@@ -355,36 +356,36 @@ class AcademicModuleGrid extends StatelessWidget {
             children: [
               Center(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Container(
-                        height: isTablet ? 32 : 28,
-                        width: isTablet ? 32 : 28,
+                        height: isTablet ? 38 : 34,
+                        width: isTablet ? 38 : 34,
                         decoration: BoxDecoration(
-                          color: (isEnabled ? item.color : AppColors.grey).withValues(alpha: 0.14),
+                          color: mainColor.withValues(alpha: 0.16),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           item.icon,
-                          color: isEnabled ? item.color : AppColors.grey,
-                          size: isTablet ? 18 : 16,
+                          color: mainColor,
+                          size: isTablet ? 21 : 19,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 5),
                       Text(
                         item.title,
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.body.copyWith(
-                          fontSize: isTablet ? 11 : 10,
-                          fontWeight: FontWeight.w700,
+                        style: TextStyle(
+                          fontSize: isTablet ? 12 : 11,
+                          fontWeight: FontWeight.w800,
                           color: isEnabled
-                              ? AppColors.black.withValues(alpha: 0.85)
+                              ? const Color(0xFF0F172A)
                               : AppColors.grey,
-                          height: 1.08,
+                          height: 1.1,
                         ),
                       ),
                     ],
@@ -393,17 +394,18 @@ class AcademicModuleGrid extends StatelessWidget {
               ),
               if (showBadge)
                 Positioned(
-                  top: 6,
-                  right: 6,
+                  top: 4,
+                  right: 4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
                     decoration: BoxDecoration(
-                      color: Colors.red,
-                      borderRadius: BorderRadius.circular(6),
+                      color: const Color(0xFFDC2626),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: Colors.white, width: 1),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.red.withValues(alpha: 0.3),
-                          blurRadius: 2,
+                          color: Colors.red.withValues(alpha: 0.35),
+                          blurRadius: 3,
                           offset: const Offset(0, 1),
                         ),
                       ],
@@ -412,7 +414,7 @@ class AcademicModuleGrid extends StatelessWidget {
                       "$badgeCount",
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 8,
+                        fontSize: 8.5,
                         fontWeight: FontWeight.bold,
                       ),
                     ),

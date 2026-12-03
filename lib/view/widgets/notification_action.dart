@@ -31,34 +31,26 @@ class NotificationAction extends StatelessWidget {
           ),
           if (showBadge)
             Positioned(
-              right: 4,
-              top: 4,
+              right: 6,
+              top: 6,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.redAccent,
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: Color(0xFFDC2626),
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.redAccent.withValues(alpha: 0.4),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
                 ),
                 constraints: const BoxConstraints(
-                  minWidth: 18,
-                  minHeight: 18,
+                  minWidth: 16,
+                  minHeight: 16,
                 ),
                 child: Center(
                   child: Text(
                     badgeText,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 9.5,
+                      fontSize: 10,
                       fontWeight: FontWeight.bold,
-                      height: 1.1,
+                      height: 1.0,
                     ),
                     textAlign: TextAlign.center,
                   ),

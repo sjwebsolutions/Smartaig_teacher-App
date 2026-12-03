@@ -45,8 +45,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                 child: GestureDetector(
                   onTap: onBack ?? () => Get.back(),
                   child: Container(
-                    width: 30,
-                    height: 30,
+                    width: 34,
+                    height: 34,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -54,7 +54,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
                     child: const Center(
                       child: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        size: 15,
+                        size: 18,
                         color: Color(0xFF1E293B),
                       ),
                     ),
@@ -68,8 +68,8 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
             style: const TextStyle(
               color: Color(0xFF1E293B),
               fontWeight: FontWeight.w900,
-              fontSize: 15,
-              letterSpacing: 0.5,
+              fontSize: 18,
+              letterSpacing: 0.8,
             ),
           ),
       actions: actions,
