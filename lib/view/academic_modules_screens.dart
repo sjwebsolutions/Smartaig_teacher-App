@@ -154,6 +154,15 @@ class AcademicModuleGrid extends StatelessWidget {
                 Get.toNamed('/viewMarks');
               },
             ),
+            ModuleItem(
+              title: "Admission",
+              icon: Icons.person_add_alt_1_rounded,
+              color: const Color(0xFF6366F1),
+              isEnabled: true,
+              onTap: () {
+                Get.toNamed('/admission');
+              },
+            ),
           ],
         ),
         ModuleCategory(

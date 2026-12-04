@@ -62,6 +62,9 @@ import 'view/event_pass_detail_screen.dart';
 import 'view/event_entry_screen.dart';
 import 'view/event_student_search_screen.dart';
 import 'view/event_create_entry_screen.dart';
+import 'view/admission_screen.dart';
+import 'view/admission_detail_screen.dart';
+import 'modules/admission_enquiry_module.dart';
 import 'modules/leave_module.dart';
 import 'modules/event_module.dart';
 import 'view/student_leave_screen.dart';
@@ -413,6 +416,15 @@ class _MyAppState extends State<MyApp> {
         GetPage(
           name: '/eventCreateEntry',
           page: () => const EventCreateEntryScreen(),
+        ),
+        GetPage(
+          name: '/admission',
+          page: () => const AdmissionScreen(),
+          binding: AdmissionEnquiryBinding(),
+        ),
+        GetPage(
+          name: '/admissionDetail',
+          page: () => const AdmissionDetailScreen(),
         ),
       ],
     );
