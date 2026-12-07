@@ -154,6 +154,13 @@ class AcademicModuleGrid extends StatelessWidget {
                 Get.toNamed('/viewMarks');
               },
             ),
+          ],
+        ),
+        ModuleCategory(
+          title: "Admission Academic",
+          icon: Icons.person_add_alt_1_rounded,
+          color: const Color(0xFF6366F1),
+          items: [
             ModuleItem(
               title: "Admission",
               icon: Icons.person_add_alt_1_rounded,
@@ -272,19 +279,19 @@ class AcademicModuleGrid extends StatelessWidget {
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.05),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
         ],
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.08),
+          color: const Color(0xFFE2E8F0),
           width: 1,
         ),
       ),

@@ -43,7 +43,10 @@ class _MainScreenState extends State<MainScreen> {
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
-        systemNavigationBarColor: Color(0xFFD7E5FD),
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        statusBarBrightness: Brightness.dark,
+        systemNavigationBarColor: Color(0xFFEBF5F7),
         systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: Obx(() {
@@ -59,12 +62,9 @@ class _MainScreenState extends State<MainScreen> {
 
         return PopScope(
           canPop: !controller.isBlocked.value,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: AppGradients.mainGradient,
-            ),
-            child: Scaffold(
-              backgroundColor: Colors.transparent,
+          child: Scaffold(
+            extendBody: true,
+            backgroundColor: Colors.transparent,
               appBar: controller.isBlocked.value
                   ? const AppTopBar(
                       title: "Dashboard",
@@ -72,14 +72,14 @@ class _MainScreenState extends State<MainScreen> {
                       backgroundColor: Colors.transparent,
                     )
                   : null,
-              body: Platform.isAndroid ? SafeArea(child: bodyContent) : bodyContent,
+              body: bodyContent,
               bottomNavigationBar: controller.isBlocked.value
                   ? null
                   : _buildCustomBottomBar(controller),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 
@@ -90,16 +90,23 @@ class _MainScreenState extends State<MainScreen> {
       padding: EdgeInsets.only(right: 10, left: 10, bottom: isIOS ? 25 : 0, top: 10),
       child: Container(
         decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(10)),
-          color: const Color(0xFF233263),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
+          gradient: const LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              Color(0xFF009EA6), // Cyan / Teal
+              Color(0xFF00A3E0), // Ocean Blue
+            ],
+          ),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.22),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 10,
+              color: const Color(0xFF009EA6).withValues(alpha: 0.3),
+              blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],

@@ -4,7 +4,8 @@ import '../../controller/notification_controller.dart';
 import '../../themes/appColors_&_styles/app_Colors.dart';
 
 class NotificationAction extends StatelessWidget {
-  const NotificationAction({super.key});
+  final Color? iconColor;
+  const NotificationAction({super.key, this.iconColor});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +28,7 @@ class NotificationAction extends StatelessWidget {
               notificationController.fetchNotifications(isRefresh: true);
               Get.toNamed('/notifications');
             },
-            icon: const Icon(Icons.notifications_none_rounded, color: AppColors.primary, size: 28),
+            icon: Icon(Icons.notifications_none_rounded, color: iconColor ?? AppColors.primary, size: 28),
           ),
           if (showBadge)
             Positioned(

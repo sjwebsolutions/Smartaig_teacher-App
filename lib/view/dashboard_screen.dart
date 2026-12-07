@@ -66,6 +66,16 @@ class DashboardScreen extends StatelessWidget {
     );
     final EdgeInsets kCardPadding = EdgeInsets.all(isSmallScreen ? 12 : 14);
     
+    const bodyBgColor = Color(0xFFEBF5F7);
+    const topHeaderGradient = LinearGradient(
+      begin: Alignment.centerLeft,
+      end: Alignment.centerRight,
+      colors: [
+        Color(0xFF009EA6), // Cyan / Teal
+        Color(0xFF00A3E0), // Ocean Blue
+      ],
+    );
+
     return Obx(() {
       if (dashboardController.isInitialLoading.value) {
         return const DashboardShimmer();
@@ -74,32 +84,55 @@ class DashboardScreen extends StatelessWidget {
       final hasError = dashboardController.hasError.value;
 
       return Container(
-        decoration: BoxDecoration(
-          gradient: AppGradients.mainGradient,
-        ),
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          drawerEnableOpenDragGesture: false,
-          appBar: hasError
-              ? null
-              : AppTopBar(
-                  backgroundColor: Colors.transparent,
-                  showBack: false,
-                  showDivider: false,
-                  centerTitle: true,
-                  title: "DASHBOARD",
-                  leadingWidgets: Builder(
-                    builder: (context) => IconButton(
-                      icon: const Icon(Icons.notes_rounded, color: AppColors.primary, size: 28),
-                      onPressed: () {
-                        Scaffold.of(context).openDrawer();
-                      },
-                    ),
+        color: bodyBgColor,
+        child: Stack(
+          children: [
+            // Top Curved Cyan-Blue Gradient Header
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 170,
+              child: Container(
+                decoration: const BoxDecoration(
+                  gradient: topHeaderGradient,
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(28),
                   ),
-                  actions: const [
-                    NotificationAction(),
-                  ],
                 ),
+              ),
+            ),
+            Scaffold(
+              backgroundColor: Colors.transparent,
+              drawerEnableOpenDragGesture: false,
+              appBar: hasError
+                  ? null
+                  : AppTopBar(
+                      backgroundColor: Colors.transparent,
+                      showBack: false,
+                      showDivider: false,
+                      centerTitle: true,
+                      customTitle: const Text(
+                        "DASHBOARD",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 18,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      leadingWidgets: Builder(
+                        builder: (context) => IconButton(
+                          icon: const Icon(Icons.notes_rounded, color: Colors.white, size: 28),
+                          onPressed: () {
+                            Scaffold.of(context).openDrawer();
+                          },
+                        ),
+                      ),
+                      actions: const [
+                        NotificationAction(iconColor: Colors.white),
+                      ],
+                    ),
           drawer: hasError ? null : const CustomDrawer(),
           body: SafeArea(
             child: RefreshIndicator(
@@ -160,21 +193,22 @@ class DashboardScreen extends StatelessWidget {
                                     _getGreeting(),
                                     style: AppTextStyles.h2.copyWith(
                                       fontSize: 14,
-                                      color: const Color(0xFF6366F1),
+                                      color: Colors.white.withValues(alpha: 0.9),
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 2),
+
                                   Obx(() => Padding(
-                                    padding: const EdgeInsets.only(left: 5),
+                                    padding: const EdgeInsets.only(left: 7,bottom: 2),
                                     child: Text.rich(
                                       TextSpan(
                                         children: [
                                           TextSpan(
                                             text: dashboardController.dashboard.value?.data?.teacher?.name ?? "",
                                             style: AppTextStyles.h1.copyWith(
-                                              fontSize: 17,
-                                              color: AppColors.primary,
+                                              fontSize: 18,
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
                                           const WidgetSpan(
@@ -183,7 +217,7 @@ class DashboardScreen extends StatelessWidget {
                                               padding: EdgeInsets.only(left: 4),
                                               child: Icon(
                                                 Icons.verified,
-                                                color: Color(0xFF1892FA),
+                                                color: Colors.white,
                                                 size: 18,
                                               ),
                                             ),
@@ -226,8 +260,10 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         ),
-      );
-    });
+      ],
+    ),
+  );
+});
   }
 
   String? _extractYouTubeVideoId(LiveTelecast? telecast) {
@@ -288,7 +324,7 @@ class DashboardScreen extends StatelessWidget {
             margin: margin,
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primary.withValues(alpha: 0.08),
@@ -517,7 +553,7 @@ class DashboardScreen extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.08),
@@ -767,7 +803,7 @@ class DashboardScreen extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: AppColors.white,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primary.withValues(alpha: 0.08),
@@ -1076,7 +1112,7 @@ class DashboardScreen extends StatelessWidget {
             margin: margin,
             decoration: BoxDecoration(
               color: AppColors.white,
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.primary.withValues(alpha: 0.08),
@@ -1356,7 +1392,7 @@ class DashboardScreen extends StatelessWidget {
       width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
             color: AppColors.primary.withValues(alpha: 0.08),

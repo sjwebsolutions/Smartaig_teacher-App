@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../appColors_&_styles/text_styles.dart';
@@ -15,6 +16,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final Color? backgroundColor;
   final bool? centerTitle;
   final PreferredSizeWidget? bottom;
+  final SystemUiOverlayStyle? systemOverlayStyle;
 
   const AppTopBar({
     super.key,
@@ -28,11 +30,13 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.centerTitle,
     this.bottom,
+    this.systemOverlayStyle,
   });
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      systemOverlayStyle: systemOverlayStyle,
       automaticallyImplyLeading: false,
       backgroundColor: backgroundColor ?? Colors.transparent,
       elevation: 0,
