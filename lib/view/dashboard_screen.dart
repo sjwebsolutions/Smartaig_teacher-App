@@ -59,6 +59,7 @@ class DashboardScreen extends StatelessWidget {
     final mediaQuery = MediaQuery.of(context);
     final double screenWidth = mediaQuery.size.width;
     final bool isSmallScreen = screenWidth < 360;
+    final double topHeaderHeight = mediaQuery.padding.top + kToolbarHeight + 90;
 
     const EdgeInsets kCardMargin = EdgeInsets.symmetric(
       horizontal: 12,
@@ -87,12 +88,12 @@ class DashboardScreen extends StatelessWidget {
         color: bodyBgColor,
         child: Stack(
           children: [
-            // Top Curved Cyan-Blue Gradient Header
+            // Top Curved Cyan-Blue Gradient Header (Dynamic Height for all devices & simulators)
             Positioned(
               top: 0,
               left: 0,
               right: 0,
-              height: 170,
+              height: topHeaderHeight,
               child: Container(
                 decoration: const BoxDecoration(
                   gradient: topHeaderGradient,
@@ -183,7 +184,7 @@ class DashboardScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 4),
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: Column(
@@ -244,6 +245,8 @@ class DashboardScreen extends StatelessWidget {
                             }),
                             const SizedBox(height: 8),
                             _buildTeacherInfoCard(context, dashboardController, kCardMargin, kCardPadding),
+                            const SizedBox(height: 8),
+                            _buildTeacherRatingCard(context, kCardMargin),
                             _buildLiveTelecastCard(context, eventEntryController, kCardMargin),
                             const SizedBox(height: 8),
                             _buildAttendanceCard(dashboardController, kCardMargin, kCardPadding),
@@ -753,6 +756,86 @@ class DashboardScreen extends StatelessWidget {
             ],
           );
         }),
+      ),
+    );
+  }
+
+  Widget _buildTeacherRatingCard(BuildContext context, EdgeInsets margin) {
+    return Container(
+      margin: margin,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: const Color(0xFFF59E0B),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: Color(0xFFFEF3C7),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.star_rounded,
+              color: Color(0xFFD97706),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Text(
+            "Teacher Rating",
+            style: TextStyle(
+              color: Color(0xFF0F172A),
+              fontSize: 13.5,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const Spacer(),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(
+              5,
+              (index) => const Padding(
+                padding: EdgeInsets.only(right: 1),
+                child: Icon(
+                  Icons.star_rounded,
+                  color: Color(0xFFF59E0B),
+                  size: 17,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 11),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xFF16A34A),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Text(
+              "Excellent",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

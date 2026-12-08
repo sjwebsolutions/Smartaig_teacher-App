@@ -157,12 +157,12 @@ class AcademicModuleGrid extends StatelessWidget {
           ],
         ),
         ModuleCategory(
-          title: "Admission Academic",
+          title: "Admission Management",
           icon: Icons.person_add_alt_1_rounded,
           color: const Color(0xFF6366F1),
           items: [
             ModuleItem(
-              title: "Admission",
+              title: "Add Inquiry",
               icon: Icons.person_add_alt_1_rounded,
               color: const Color(0xFF6366F1),
               isEnabled: true,
