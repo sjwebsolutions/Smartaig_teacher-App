@@ -170,6 +170,24 @@ class AcademicModuleGrid extends StatelessWidget {
                 Get.toNamed('/admission');
               },
             ),
+            ModuleItem(
+              title: "Test Verify",
+              icon: Icons.verified_user_rounded,
+              color: const Color(0xFF0EA5E9),
+              isEnabled: true,
+              onTap: () {
+                Get.toNamed('/testVerify');
+              },
+            ),
+            ModuleItem(
+              title: "Test Results",
+              icon: Icons.fact_check_rounded,
+              color: const Color(0xFF10B981),
+              isEnabled: true,
+              onTap: () {
+                Get.toNamed('/testResults');
+              },
+            ),
           ],
         ),
         ModuleCategory(

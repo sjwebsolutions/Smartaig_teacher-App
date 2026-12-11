@@ -61,6 +61,11 @@ class ApiUrls {
   static const String admissionEnquiryClasses = "$admissionEnquiries/classes";
   static String admissionEnquiryDetail(dynamic id) => "$admissionEnquiries/$id";
   static String addAdmissionEnquiryFollowup(dynamic id) => "$admissionEnquiries/$id/followups";
+  static const String entranceTestVerificationQueue = "$baseUrl/entrance-test/verification/queue";
+  static const String entranceTestVerify = "$baseUrl/entrance-test/verification/verify";
+  static const String entranceTestEvaluations = "$baseUrl/entrance-test/evaluations";
+  static String entranceTestEvaluationDetail(dynamic id) => "$entranceTestEvaluations/$id";
+  static String saveEntranceTestEvaluation(dynamic id) => "$entranceTestEvaluations/$id/save";
 
   static String syllabus(int studentId) => "https://smartaig.com/api/v1/students/$studentId/syllabus";
 }

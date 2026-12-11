@@ -64,6 +64,10 @@ import 'view/event_student_search_screen.dart';
 import 'view/event_create_entry_screen.dart';
 import 'view/admission_screen.dart';
 import 'view/admission_detail_screen.dart';
+import 'view/test_verify_screen.dart';
+import 'view/test_results_screen.dart';
+import 'view/test_evaluation_detail_screen.dart';
+import 'view/test_evaluation_form_screen.dart';
 import 'modules/admission_enquiry_module.dart';
 import 'modules/leave_module.dart';
 import 'modules/event_module.dart';
@@ -425,6 +429,22 @@ class _MyAppState extends State<MyApp> {
         GetPage(
           name: '/admissionDetail',
           page: () => const AdmissionDetailScreen(),
+        ),
+        GetPage(
+          name: '/testVerify',
+          page: () => const TestVerifyScreen(),
+        ),
+        GetPage(
+          name: '/testResults',
+          page: () => const TestResultsScreen(),
+        ),
+        GetPage(
+          name: '/testEvaluationDetail',
+          page: () => const TestEvaluationDetailScreen(),
+        ),
+        GetPage(
+          name: '/testEvaluationForm',
+          page: () => const TestEvaluationFormScreen(),
         ),
       ],
     );

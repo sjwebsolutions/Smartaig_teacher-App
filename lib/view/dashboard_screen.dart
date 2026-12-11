@@ -795,32 +795,47 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Text(
-            "Teacher Rating",
-            style: TextStyle(
-              color: Color(0xFF0F172A),
-              fontSize: 13.5,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const Spacer(),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: List.generate(
-              5,
-              (index) => const Padding(
-                padding: EdgeInsets.only(right: 1),
-                child: Icon(
-                  Icons.star_rounded,
-                  color: Color(0xFFF59E0B),
-                  size: 17,
-                ),
+          const Expanded(
+            child: Text(
+              "Teacher Rating",
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: Color(0xFF0F172A),
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          const SizedBox(width: 11),
+          const SizedBox(width: 6),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ...List.generate(
+                5,
+                (index) => const Padding(
+                  padding: EdgeInsets.only(right: 1),
+                  child: Icon(
+                    Icons.star_rounded,
+                    color: Color(0xFFF59E0B),
+                    size: 16,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Text(
+                "5.0",
+                style: TextStyle(
+                  color: Color(0xFFF59E0B),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: const Color(0xFF16A34A),
               borderRadius: BorderRadius.circular(8),
