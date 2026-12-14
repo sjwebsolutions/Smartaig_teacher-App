@@ -100,7 +100,11 @@ class AdmitCardScannerController extends GetxController with GetTickerProviderSt
               maxWidth: 250,
             );
             if (Get.context != null) {
-              precacheImage(imageProvider, Get.context!);
+              precacheImage(
+                imageProvider,
+                Get.context!,
+                onError: (e, s) => debugPrint("Admit card image precache notice: $e"),
+              ).catchError((_) {});
             }
           } catch (e) {
             debugPrint("Image precache notice: $e");

@@ -72,6 +72,8 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
               );
             }
 
+            final double bottomListPadding = (widget.showBack == false) ? 160.0 : 100.0;
+
             return RefreshIndicator(
               onRefresh: () => controller.fetchHomeworkList(),
               color: AppColors.primary,
@@ -79,7 +81,7 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
                 physics: const AlwaysScrollableScrollPhysics(
                   parent: BouncingScrollPhysics(),
                 ),
-                padding: const EdgeInsets.fromLTRB(12, 6, 12, 80),
+                padding: EdgeInsets.fromLTRB(12, 6, 12, bottomListPadding),
                 itemCount: list.length,
                 itemBuilder: (context, index) {
                   return _buildHomeworkCard(context, list[index]);
@@ -88,22 +90,27 @@ class _HomeworkScreenState extends State<HomeworkScreen> {
             );
           }),
         ),
-        floatingActionButton: FloatingActionButton.extended(
-          heroTag: 'upload_homework_fab',
-          onPressed: () => controller.handleAddHomework(),
-          backgroundColor: AppColors.primary,
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+        floatingActionButton: Padding(
+          padding: EdgeInsets.only(
+            bottom: (widget.showBack == false) ? 95.0 : 15.0,
           ),
-          icon: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
-          label: const Text(
-            "Add Homework",
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-              letterSpacing: 0.3,
+          child: FloatingActionButton.extended(
+            heroTag: 'upload_homework_fab',
+            onPressed: () => controller.handleAddHomework(),
+            backgroundColor: AppColors.primary,
+            elevation: 4,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            icon: const Icon(Icons.add_rounded, color: Colors.white, size: 22),
+            label: const Text(
+              "Add Homework",
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                letterSpacing: 0.3,
+              ),
             ),
           ),
         ),

@@ -65,48 +65,6 @@ class SplashScreen extends StatelessWidget {
         body: Stack(
           children: [
             // ======================================================
-            // DECORATIVE BLOBS
-            // ======================================================
-            Positioned(
-              top: -topBlobSize * 0.3,
-              left: -topBlobSize * 0.3,
-              child: Container(
-                height: topBlobSize,
-                width: topBlobSize,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-
-            Positioned(
-              bottom: -bottomBlobSize * 0.4,
-              right: -bottomBlobSize * 0.4,
-              child: Container(
-                height: bottomBlobSize,
-                width: bottomBlobSize,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-
-            Positioned(
-              top: screenHeight * 0.18,
-              right: -rightBlobSize * 0.5,
-              child: Container(
-                height: rightBlobSize,
-                width: rightBlobSize * 0.9,
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.05),
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-
-            // ======================================================
             // CONTENT
             // ======================================================
             Column(

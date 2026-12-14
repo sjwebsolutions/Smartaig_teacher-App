@@ -56,7 +56,7 @@ class _ViewMarksScreenState extends State<ViewMarksScreen> {
             slivers: [
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 5),
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
                   child: _buildExamCategoryDropdown(),
                 ),
               ),

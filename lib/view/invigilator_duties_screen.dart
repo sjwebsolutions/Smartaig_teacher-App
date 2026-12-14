@@ -38,16 +38,7 @@ class InvigilatorDutiesScreen extends GetView<InvigilatorController> {
             final duties = controller.duties.value?.data ?? [];
 
             if (duties.isEmpty) {
-              return Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.assignment_late_outlined, size: 64, color: AppColors.grey.withValues(alpha: 0.5)),
-                    const SizedBox(height: 16),
-                    Text("No invigilator duties found", style: AppTextStyles.body),
-                  ],
-                ),
-              );
+              return _buildEmptyState("No Invigilator Duties", "You have no assigned invigilator duties at this time.");
             }
 
             return RefreshIndicator(
@@ -184,5 +175,42 @@ class InvigilatorDutiesScreen extends GetView<InvigilatorController> {
       default:
         return Colors.grey;
     }
+  }
+
+  Widget _buildEmptyState(String title, String subtitle) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.assignment_late_outlined,
+            size: 60,
+            color: AppColors.primary.withValues(alpha: 0.4),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.primary.withValues(alpha: 0.6),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

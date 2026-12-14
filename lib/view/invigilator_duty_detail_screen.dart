@@ -43,11 +43,44 @@ class InvigilatorDutyDetailScreen extends GetView<InvigilatorController> {
             }
 
             final data = controller.dutyDetails.value?.data;
-            if (data == null) {
-              return const Center(child: Text("No details found"));
-            }
+            final duties = data?.duties ?? [];
 
-            final duties = data.duties ?? [];
+            if (data == null || duties.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.assignment_outlined,
+                      size: 60,
+                      color: AppColors.primary.withValues(alpha: 0.4),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "No Duty Details Found",
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 40),
+                      child: Text(
+                        "No specific duty details available at the moment.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.primary.withValues(alpha: 0.6),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
 
             return Column(
               children: [

@@ -66,7 +66,7 @@ class BannerDetailScreen extends StatelessWidget {
                             children: [
                               Icon(Icons.image_not_supported_outlined, color: AppColors.primary, size: 60),
                               SizedBox(height: 16),
-                              Text("No Image", style: TextStyle(color: AppColors.black, fontSize: 18, fontWeight: FontWeight.bold)),
+                              Text("No Image", style: TextStyle(color: AppColors.primary, fontSize: 18, fontWeight: FontWeight.bold)),
                             ],
                           ),
                   ),

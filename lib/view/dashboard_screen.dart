@@ -236,24 +236,22 @@ class DashboardScreen extends StatelessWidget {
                               if (banners.isEmpty && !isLoading) {
                                 return const SizedBox.shrink();
                               }
-                              return Column(
-                                children: [
-                                  const SizedBox(height: 8),
-                                  BannerWidget(margin: kCardMargin),
-                                ],
+                              return Padding(
+                                padding: const EdgeInsets.only(top: 10),
+                                child: BannerWidget(margin: kCardMargin),
                               );
                             }),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             _buildTeacherInfoCard(context, dashboardController, kCardMargin, kCardPadding),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             _buildTeacherRatingCard(context, kCardMargin),
                             _buildLiveTelecastCard(context, eventEntryController, kCardMargin),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             _buildAttendanceCard(dashboardController, kCardMargin, kCardPadding),
                             _buildAnnouncementDropdownCard(context, announcementController, kCardMargin),
                             _buildStudentLeavesCard(dashboardController, kCardMargin),
                             _buildDutiesSection(dashboardController, kCardMargin),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 10),
                             _buildAcademicModulesSection(),
                             const SizedBox(height: 16),
                           ],
@@ -320,10 +318,9 @@ class DashboardScreen extends StatelessWidget {
           (embedUrl != null && embedUrl.isNotEmpty) ||
           (telecast?.youtubeUrl != null && telecast!.youtubeUrl!.isNotEmpty);
 
-      return Column(
-        children: [
-          const SizedBox(height: 8),
-          Container(
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Container(
             margin: margin,
             decoration: BoxDecoration(
               color: Colors.white,
@@ -513,8 +510,7 @@ class DashboardScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      );
+        );
     });
   }
 
@@ -548,7 +544,7 @@ class DashboardScreen extends StatelessWidget {
     final bool isTablet = screenWidth > 600;
 
     final double imageSize = isSmallScreen ? 62.0 : (isTablet ? 88.0 : 75.0);
-    final double nameFontSize = isSmallScreen ? 14.5 : (isTablet ? 17.0 : 15.5);
+    final double nameFontSize = isSmallScreen ? 13.5 : (isTablet ? 16.0 : 14.0);
     final double schoolFontSize = isSmallScreen ? 11.0 : (isTablet ? 13.0 : 12.0);
 
     return Container(
@@ -695,7 +691,7 @@ class DashboardScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 3),
@@ -893,10 +889,9 @@ class DashboardScreen extends StatelessWidget {
         },
       ];
 
-      return Column(
-        children: [
-          const SizedBox(height: 8),
-          Container(
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Container(
             margin: margin,
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -1058,8 +1053,7 @@ class DashboardScreen extends StatelessWidget {
               ],
             ),
           ),
-        ],
-      );
+        );
     });
   }
 
@@ -1193,7 +1187,7 @@ class DashboardScreen extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
@@ -1593,69 +1587,92 @@ class DashboardScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       flex: 5,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            onTap: () => controller.handleScannerTap(),
-                            child: Container(
-                              width: 70,
-                              height: 70,
+                      child: GestureDetector(
+                        onTap: () => controller.handleScannerTap(),
+                        behavior: HitTestBehavior.opaque,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(4),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                color: AppColors.white,
+                                color: isMarked
+                                    ? const Color(0xFFFFF1F2)
+                                    : const Color(0xFFF0FDF4),
                                 border: Border.all(
-                                  color: AppColors.primary.withValues(alpha: 0.05),
+                                  color: isMarked
+                                      ? const Color(0xFFFECDD3)
+                                      : const Color(0xFFBBF7D0),
+                                  width: 1.8,
+                                ),
+                              ),
+                              child: Container(
+                                width: 54,
+                                height: 54,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.white,
+                                  border: Border.all(
+                                    color: isMarked
+                                        ? const Color(0xFFFDA4AF)
+                                        : const Color(0xFF86EFAC),
+                                    width: 1.8,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: (isMarked ? const Color(0xFFE11D48) : const Color(0xFF16A34A)).withValues(alpha: 0.12),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.qr_code_scanner_rounded,
+                                    color: isMarked ? const Color(0xFFE11D48) : const Color(0xFF16A34A),
+                                    size: 30,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: isMarked
+                                    ? const Color(0xFFFFF1F2)
+                                    : const Color(0xFFF0FDF4),
+                                borderRadius: BorderRadius.circular(8),
+                                border: Border.all(
+                                  color: isMarked
+                                      ? const Color(0xFFFECDD3)
+                                      : const Color(0xFFBBF7D0),
                                   width: 1.5,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.05),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
                               ),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.qr_code_scanner_rounded,
-                                  color: AppColors.primary,
-                                  size: 30,
+                              child: Text(
+                                isMarked ? "CLOCK OUT" : "CLOCK IN",
+                                style: TextStyle(
+                                  color: isMarked
+                                      ? const Color(0xFFBE123C)
+                                      : const Color(0xFF15803D),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 11,
+                                  letterSpacing: 0.6,
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(height: 10),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: isMarked
-                                  ? AppColors.red.withValues(alpha: 0.08)
-                                  : AppColors.primary.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: (isMarked ? AppColors.red : AppColors.primary).withValues(alpha: 0.1),
-                              ),
-                            ),
-                            child: Text(
-                              isMarked ? "CLOCK OUT" : "CLOCK IN",
-                              style: TextStyle(
-                                color: isMarked ? AppColors.red : AppColors.primary,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 10,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       child: VerticalDivider(
-                        color: AppColors.grey.withValues(alpha: 0.2),
-                        thickness: 1.5,
-                        width: 30,
+                        color: AppColors.primary.withValues(alpha: 0.15),
+                        thickness: 1.2,
+                        width: 24,
                       ),
                     ),
                     Expanded(
@@ -1664,18 +1681,26 @@ class DashboardScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          _buildTimingRow(
+                          _buildTimingCard(
                             icon: Icons.login_rounded,
                             label: "Clock-In",
                             time: clockIn,
-                            color: AppColors.green,
+                            titleColor: const Color(0xFF15803D),
+                            iconColor: const Color(0xFF16A34A),
+                            iconBgColor: const Color(0xFFDCFCE7),
+                            bgColor: const Color(0xFFF0FDF4),
+                            borderColor: const Color(0xFFBBF7D0),
                           ),
-                          const SizedBox(height: 12),
-                          _buildTimingRow(
+                          const SizedBox(height: 8),
+                          _buildTimingCard(
                             icon: Icons.logout_rounded,
                             label: "Clock-Out",
                             time: clockOut,
-                            color: AppColors.red,
+                            titleColor: const Color(0xFFBE123C),
+                            iconColor: const Color(0xFFE11D48),
+                            iconBgColor: const Color(0xFFFFE4E6),
+                            bgColor: const Color(0xFFFFF1F2),
+                            borderColor: const Color(0xFFFECDD3),
                           ),
                         ],
                       ),
@@ -1690,48 +1715,61 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTimingRow({
+  Widget _buildTimingCard({
     required IconData icon,
     required String label,
     required DateTime? time,
-    required Color color,
+    required Color titleColor,
+    required Color iconColor,
+    required Color iconBgColor,
+    required Color bgColor,
+    required Color borderColor,
   }) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.06),
-            borderRadius: BorderRadius.circular(8),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: borderColor, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: iconBgColor,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: iconColor, size: 16),
           ),
-          child: Icon(icon, color: color, size: 16),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: TextStyle(
-                  color: AppColors.black.withValues(alpha: 0.8),
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: titleColor,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 1),
-              Text(
-                time != null ? DateFormat('hh:mm a').format(time) : ".............",
-                style: TextStyle(
-                  color: AppColors.black.withValues(alpha: 0.4),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                const SizedBox(height: 2),
+                Text(
+                  time != null ? DateFormat('hh:mm a').format(time) : "--:--",
+                  style: TextStyle(
+                    color: time != null ? iconColor : Colors.black45,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -1752,10 +1790,9 @@ class DashboardScreen extends StatelessWidget {
 
       if (totalPending == 0 && todayPending == 0) return const SizedBox.shrink();
 
-      return Column(
-        children: [
-          const SizedBox(height: 8),
-          GestureDetector(
+      return Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: GestureDetector(
             onTap: () => Get.toNamed('/studentLeave'),
             child: Container(
               margin: margin,
@@ -1914,8 +1951,7 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
         ),
-      ],
-    );
+      );
   });
 }
 

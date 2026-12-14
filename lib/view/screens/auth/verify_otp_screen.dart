@@ -37,71 +37,13 @@ class OtpVerify extends StatelessWidget {
           child: Stack(
             children: [
               // Decorative Blobs outside SafeArea
-              Positioned(
-                top: -50,
-                left: -50,
-                child: Container(
-                  height: 170,
-                  width: 170,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -80,
-                right: -80,
-                child: Container(
-                  height: 200,
-                  width: 200,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -50,
-                left: -80,
-                child: Container(
-                  height: 170,
-                  width: 200,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.06),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+
+
+
               SafeArea(
                 child: Stack(
                   children: [
-                    Positioned(
-                      top: 15,
-                      left: 15,
-                      child: Container(
-                        height: 25,
-                        width: 25,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: IconButton(
-                            padding: EdgeInsets.zero,
-                            onPressed: () => Get.back(),
-                            icon: const Icon(Icons.arrow_back_ios_new, color: AppColors.primary, size: 13),
-                          ),
-                        ),
-                      ),
-                    ),
+
                     Center(
                   child: SingleChildScrollView(
                     child: Column(

@@ -67,5 +67,9 @@ class ApiUrls {
   static String entranceTestEvaluationDetail(dynamic id) => "$entranceTestEvaluations/$id";
   static String saveEntranceTestEvaluation(dynamic id) => "$entranceTestEvaluations/$id/save";
 
+  static const String feeBalanceFilters = "$baseUrl/fee-balance/filters";
+  static const String feeBalanceReport = "$baseUrl/fee-balance/report";
+  static String studentFeeBalanceDetail(dynamic studentId) => "$baseUrl/fee-balance/students/$studentId";
+
   static String syllabus(int studentId) => "https://smartaig.com/api/v1/students/$studentId/syllabus";
 }

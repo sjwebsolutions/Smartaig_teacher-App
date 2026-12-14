@@ -43,9 +43,11 @@ class DashboardController extends GetxController {
       if (savedPath != null && savedPath.isNotEmpty && File(savedPath).existsSync()) {
         localProfileImagePath.value = savedPath;
         if (Get.context != null) {
-          try {
-            precacheImage(FileImage(File(savedPath)), Get.context!);
-          } catch (_) {}
+          precacheImage(
+            FileImage(File(savedPath)),
+            Get.context!,
+            onError: (e, s) => debugPrint("Local profile image precache notice: $e"),
+          ).catchError((_) {});
         }
       }
     } catch (e) {
@@ -124,9 +126,11 @@ class DashboardController extends GetxController {
           localProfileImagePath.value = savedPath;
         }
         if (Get.context != null) {
-          try {
-            precacheImage(FileImage(File(savedPath)), Get.context!);
-          } catch (_) {}
+          precacheImage(
+            FileImage(File(savedPath)),
+            Get.context!,
+            onError: (e, s) => debugPrint("Local profile image precache notice: $e"),
+          ).catchError((_) {});
         }
         return;
       }
@@ -142,17 +146,21 @@ class DashboardController extends GetxController {
         await StorageService.saveProfileImagePath(filePath);
         localProfileImagePath.value = filePath;
         if (Get.context != null) {
-          try {
-            precacheImage(FileImage(File(filePath)), Get.context!);
-          } catch (_) {}
+          precacheImage(
+            FileImage(File(filePath)),
+            Get.context!,
+            onError: (e, s) => debugPrint("Downloaded profile image precache notice: $e"),
+          ).catchError((_) {});
         }
       }
     } catch (e) {
       print("Error caching profile image locally: $e");
       if (Get.context != null) {
-        try {
-          precacheImage(CachedNetworkImageProvider(imageUrl), Get.context!);
-        } catch (_) {}
+        precacheImage(
+          CachedNetworkImageProvider(imageUrl),
+          Get.context!,
+          onError: (e, s) => debugPrint("Network profile image precache notice: $e"),
+        ).catchError((_) {});
       }
     }
   }

@@ -80,6 +80,7 @@ class EvaluationCandidateInfo {
   String? testMode;
   int? attemptNo;
   String? blueprintTitle;
+  String? studentImage;
 
   EvaluationCandidateInfo({
     this.registrationId,
@@ -92,6 +93,7 @@ class EvaluationCandidateInfo {
     this.testMode,
     this.attemptNo,
     this.blueprintTitle,
+    this.studentImage,
   });
 
   factory EvaluationCandidateInfo.fromJson(Map<String, dynamic> json) {
@@ -106,6 +108,7 @@ class EvaluationCandidateInfo {
       testMode: json['test_mode'] as String?,
       attemptNo: json['attempt_no'] as int?,
       blueprintTitle: json['blueprint_title'] as String?,
+      studentImage: (json['student_image'] ?? json['photo_url'] ?? json['image'] ?? json['student_photo']) as String?,
     );
   }
 
@@ -121,6 +124,7 @@ class EvaluationCandidateInfo {
       'test_mode': testMode,
       'attempt_no': attemptNo,
       'blueprint_title': blueprintTitle,
+      'student_image': studentImage,
     };
   }
 }

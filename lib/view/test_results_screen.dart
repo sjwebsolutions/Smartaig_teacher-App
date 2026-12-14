@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -6,8 +7,21 @@ import '../models/entrance_test_evaluations_model.dart';
 import '../themes/appColors_&_styles/app_Colors.dart';
 import '../themes/app_bar/app_top_bar.dart';
 
-class TestResultsScreen extends StatelessWidget {
+class TestResultsScreen extends StatefulWidget {
   const TestResultsScreen({super.key});
+
+  @override
+  State<TestResultsScreen> createState() => _TestResultsScreenState();
+}
+
+class _TestResultsScreenState extends State<TestResultsScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   String _formatDateTime(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return "N/A";
@@ -38,6 +52,15 @@ class TestResultsScreen extends StatelessWidget {
     }
   }
 
+  String _getInitials(String? name) {
+    if (name == null || name.trim().isEmpty) return "?";
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return parts[0][0].toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.isRegistered<EntranceTestEvaluationsController>()
@@ -60,7 +83,7 @@ class TestResultsScreen extends StatelessWidget {
           showDivider: false,
         ),
         body: Obx(() {
-          if (controller.isLoading.value) {
+          if (controller.isLoading.value && controller.evaluationsModel.value == null) {
             return const Center(
               child: CircularProgressIndicator(
                 color: AppColors.primary,
@@ -68,7 +91,7 @@ class TestResultsScreen extends StatelessWidget {
             );
           }
 
-          if (controller.errorMessage.value.isNotEmpty) {
+          if (controller.errorMessage.value.isNotEmpty && controller.evaluationsModel.value == null) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 20.0),
@@ -76,7 +99,7 @@ class TestResultsScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.red.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
@@ -84,10 +107,10 @@ class TestResultsScreen extends StatelessWidget {
                       child: const Icon(
                         Icons.error_outline_rounded,
                         color: AppColors.red,
-                        size: 40,
+                        size: 42,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     const Text(
                       "Failed to Load Test Results",
                       style: TextStyle(
@@ -105,7 +128,7 @@ class TestResultsScreen extends StatelessWidget {
                         fontSize: 13,
                       ),
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 20),
                     ElevatedButton.icon(
                       onPressed: () => controller.fetchEvaluations(),
                       icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 18),
@@ -133,14 +156,22 @@ class TestResultsScreen extends StatelessWidget {
           return SafeArea(
             child: Column(
               children: [
-                // Top Fixed Summary Card
+                const SizedBox(height: 4),
+
+                // Top Fixed Summary Card (Horizontal margin matches Dashboard: 12)
                 if (summary != null)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                     child: _buildSummaryCard(summary),
                   ),
 
-                const SizedBox(height: 4),
+                // Search Bar Box
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: _buildSearchBar(controller),
+                ),
+
+                const SizedBox(height: 2),
 
                 // Candidates List
                 Expanded(
@@ -151,56 +182,78 @@ class TestResultsScreen extends StatelessWidget {
                         ? ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
                             children: [
-                              const SizedBox(height: 60),
+                              const SizedBox(height: 40),
                               Center(
                                 child: Container(
                                   width: double.infinity,
-                                  margin: const EdgeInsets.symmetric(horizontal: 14),
-                                  padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+                                  margin: const EdgeInsets.symmetric(horizontal: 12),
+                                  padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: const Color(0xFFE2E8F0)),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.primary.withValues(alpha: 0.02),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 2),
+                                        color: Colors.black.withValues(alpha: 0.03),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 3),
                                       ),
                                     ],
                                   ),
                                   child: Column(
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.all(12),
+                                        padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
-                                          color: AppColors.primary.withValues(alpha: 0.06),
+                                          color: AppColors.primary.withValues(alpha: 0.08),
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(
                                           Icons.assignment_late_outlined,
-                                          size: 34,
+                                          size: 40,
                                           color: AppColors.primary,
                                         ),
                                       ),
-                                      const SizedBox(height: 10),
+                                      const SizedBox(height: 14),
                                       const Text(
                                         "No Test Results Found",
                                         style: TextStyle(
                                           color: Color(0xFF0F172A),
-                                          fontSize: 15,
+                                          fontSize: 16.5,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      const SizedBox(height: 4),
-                                      const Text(
-                                        "There are currently no submitted test evaluations.",
+                                      const SizedBox(height: 6),
+                                      Text(
+                                        controller.selectedStatus.value.isNotEmpty
+                                            ? "No candidates found for status '${controller.selectedStatus.value.replaceAll('_', ' ').toUpperCase()}'."
+                                            : "There are currently no submitted test evaluations.",
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
+                                        style: const TextStyle(
                                           color: Color(0xFF64748B),
                                           fontSize: 13,
+                                          height: 1.4,
                                         ),
                                       ),
+                                      if (controller.selectedStatus.value.isNotEmpty || controller.searchQuery.value.isNotEmpty) ...[
+                                        const SizedBox(height: 16),
+                                        OutlinedButton.icon(
+                                          onPressed: () {
+                                            _searchController.clear();
+                                            controller.searchQuery.value = "";
+                                            controller.setStatusFilter("");
+                                          },
+                                          icon: const Icon(Icons.clear_all_rounded, size: 18),
+                                          label: const Text("Clear Search Filters"),
+                                          style: OutlinedButton.styleFrom(
+                                            foregroundColor: AppColors.primary,
+                                            side: const BorderSide(color: AppColors.primary),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -209,7 +262,7 @@ class TestResultsScreen extends StatelessWidget {
                           )
                         : ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                             itemCount: candidates.length,
                             itemBuilder: (context, index) {
                               final item = candidates[index];
@@ -226,18 +279,58 @@ class TestResultsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSummaryCard(EntranceTestEvaluationSummary summary) {
+  Widget _buildSearchBar(EntranceTestEvaluationsController controller) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      height: 46,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: _searchController,
+        onChanged: (val) => controller.searchCandidates(val),
+        style: const TextStyle(fontSize: 14, color: Color(0xFF0F172A), fontWeight: FontWeight.w500),
+        decoration: InputDecoration(
+          hintText: "Search candidate name or ref no...",
+          hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
+          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
+          suffixIcon: _searchController.text.isNotEmpty
+              ? IconButton(
+                  icon: const Icon(Icons.cancel_rounded, color: Color(0xFF94A3B8), size: 18),
+                  onPressed: () {
+                    _searchController.clear();
+                    controller.searchCandidates("");
+                    setState(() {});
+                  },
+                )
+              : null,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSummaryCard(EntranceTestEvaluationSummary summary) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
@@ -251,7 +344,7 @@ class TestResultsScreen extends StatelessWidget {
               color: AppColors.primary,
             ),
           ),
-          Container(height: 38, width: 1, color: const Color(0xFFF1F5F9)),
+          Container(height: 38, width: 1, color: const Color(0xFFE2E8F0)),
           Expanded(
             child: _buildSummaryStatItem(
               label: "Pending",
@@ -260,7 +353,7 @@ class TestResultsScreen extends StatelessWidget {
               color: const Color(0xFFD97706),
             ),
           ),
-          Container(height: 38, width: 1, color: const Color(0xFFF1F5F9)),
+          Container(height: 38, width: 1, color: const Color(0xFFE2E8F0)),
           Expanded(
             child: _buildSummaryStatItem(
               label: "Draft",
@@ -269,7 +362,7 @@ class TestResultsScreen extends StatelessWidget {
               color: const Color(0xFF0284C7),
             ),
           ),
-          Container(height: 38, width: 1, color: const Color(0xFFF1F5F9)),
+          Container(height: 38, width: 1, color: const Color(0xFFE2E8F0)),
           Expanded(
             child: _buildSummaryStatItem(
               label: "Evaluated",
@@ -290,21 +383,22 @@ class TestResultsScreen extends StatelessWidget {
     required Color color,
   }) {
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.all(5),
+          padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
+            color: color.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, size: 16, color: color),
+          child: Icon(icon, size: 17, color: color),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 5),
         Text(
           value,
           style: TextStyle(
             color: color,
-            fontSize: 12.5,
+            fontSize: 14.5,
             fontWeight: FontWeight.bold,
           ),
           maxLines: 1,
@@ -315,8 +409,8 @@ class TestResultsScreen extends StatelessWidget {
           label,
           style: const TextStyle(
             color: Color(0xFF64748B),
-            fontSize: 10.5,
-            fontWeight: FontWeight.w500,
+            fontSize: 11,
+            fontWeight: FontWeight.w600,
           ),
         ),
       ],
@@ -328,237 +422,436 @@ class TestResultsScreen extends StatelessWidget {
     EntranceTestEvaluationCandidate item,
   ) {
     final statusColor = _getStatusColor(item.evaluationStatus ?? item.resultStatus);
-    final String statusText = (item.evaluationStatus ?? item.resultStatus ?? "PENDING")
-        .replaceAll('_', ' ')
-        .toUpperCase();
+    final String rawStatus = (item.evaluationStatus ?? item.resultStatus ?? "PENDING");
+    final String statusText = rawStatus.replaceAll('_', ' ').toUpperCase();
+    final String candidateName = item.fullName?.isNotEmpty == true ? item.fullName! : "Candidate";
+    final String initials = _getInitials(candidateName);
 
-    return GestureDetector(
-      onTap: () {
-        if (item.registrationId != null) {
-          Get.toNamed('/testEvaluationForm', arguments: item.registrationId);
-        }
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.all(14),
+    num? totalMarks = item.grandTotalMarks;
+    num? maxMarks = item.grandMaxMarks;
+    num? perc = item.percentage;
+
+    if (perc == null && totalMarks != null && maxMarks != null && maxMarks > 0) {
+      perc = double.parse(((totalMarks / maxMarks) * 100).toStringAsFixed(1));
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08), width: 1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Row 1: Candidate Full Name + Evaluation Status Badge
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            if (item.registrationId != null) {
+              Get.toNamed('/testEvaluationForm', arguments: item.registrationId);
+            }
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header Row: Candidate Photo (Square Shape) + Name + Status Badge
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      item.fullName?.isNotEmpty == true ? item.fullName! : "N/A",
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.bold,
+                    // Candidate Photo / Avatar (Square Shape)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.primary.withValues(alpha: 0.85),
+                              AppColors.primary,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: AppColors.primary.withValues(alpha: 0.15), width: 1),
+                        ),
+                        child: (item.studentImage != null && item.studentImage!.isNotEmpty)
+                            ? CachedNetworkImage(
+                                imageUrl: item.studentImage!,
+                                width: 48,
+                                height: 48,
+                                fit: BoxFit.cover,
+                                placeholder: (context, url) => Center(
+                                  child: Text(
+                                    initials,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                                errorWidget: (context, url, err) => Center(
+                                  child: Text(
+                                    initials,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              )
+                            : Center(
+                                child: Text(
+                                  initials,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
                       ),
                     ),
-                    const SizedBox(height: 5),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                    const SizedBox(width: 12),
+
+                    // Name and Class/Stream Badges
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            candidateName,
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              height: 1.25,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+
+                          // Class & Stream Tag Pills
+                          Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              if (item.className != null && item.className!.isNotEmpty)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEFF6FF),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(color: const Color(0xFFBFDBFE)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.school_outlined, size: 13, color: Color(0xFF1D4ED8)),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        item.className!,
+                                        style: const TextStyle(
+                                          color: Color(0xFF1D4ED8),
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              if (item.streamName != null && item.streamName!.isNotEmpty)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3E8FF),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(color: const Color(0xFFE9D5FF)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(Icons.menu_book_rounded, size: 13, color: Color(0xFF7E22CE)),
+                                      const SizedBox(width: 4),
+                                      Text(
+                                        item.streamName!,
+                                        style: const TextStyle(
+                                          color: Color(0xFF7E22CE),
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    const SizedBox(width: 6),
+
+                    // Evaluation Status Pill Badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: statusColor.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: statusColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            statusText,
+                            style: TextStyle(
+                              color: statusColor,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 12),
+
+                // Ref Number & Session Box
+                if ((item.refNumber != null && item.refNumber!.isNotEmpty) ||
+                    (item.sessionYear != null && item.sessionYear!.isNotEmpty))
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8.5),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF8FAFC),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        if (item.className != null && item.className!.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFBFDBFE)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                        if (item.refNumber != null && item.refNumber!.isNotEmpty)
+                          Row(
+                            children: [
+                              const Icon(Icons.confirmation_number_outlined, size: 15, color: Color(0xFF0284C7)),
+                              const SizedBox(width: 5),
+                              Text(
+                                "Ref: ${item.refNumber!}",
+                                style: const TextStyle(
+                                  color: Color(0xFF0369A1),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        if (item.sessionYear != null && item.sessionYear!.isNotEmpty)
+                          Row(
+                            children: [
+                              const Icon(Icons.calendar_today_outlined, size: 13, color: Color(0xFF64748B)),
+                              const SizedBox(width: 5),
+                              Text(
+                                "Session: ${item.sessionYear!}",
+                                style: const TextStyle(
+                                  color: Color(0xFF475569),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+
+                // Details Section (Father Name, Test Mode & Marks Obtained Visual Progress)
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFFF1F5F9)),
+                  ),
+                  child: Column(
+                    children: [
+                      if (item.fatherName != null && item.fatherName!.isNotEmpty)
+                        _buildDetailRow(
+                          icon: Icons.person_outline_rounded,
+                          label: "Father Name",
+                          value: item.fatherName!,
+                        ),
+                      if (item.testMode != null || item.attemptNo != null) ...[
+                        if (item.fatherName != null && item.fatherName!.isNotEmpty) const SizedBox(height: 8),
+                        _buildDetailRow(
+                          icon: Icons.laptop_mac_rounded,
+                          label: "Test Mode",
+                          value: "${(item.testMode ?? 'online').toUpperCase()}  •  Attempt #${item.attemptNo ?? 1}",
+                        ),
+                      ],
+                      if (totalMarks != null && maxMarks != null) ...[
+                        const SizedBox(height: 10),
+                        const Divider(height: 1, color: Color(0xFFE2E8F0)),
+                        const SizedBox(height: 10),
+
+                        // Marks & Progress Bar Header
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
                               children: [
-                                const Icon(Icons.school_outlined, size: 12, color: Color(0xFF1D4ED8)),
-                                const SizedBox(width: 4),
-                                Text(
-                                  item.className!,
-                                  style: const TextStyle(
-                                    color: Color(0xFF1D4ED8),
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
+                                const Icon(Icons.bar_chart_rounded, size: 16, color: AppColors.primary),
+                                const SizedBox(width: 6),
+                                const Text(
+                                  "Marks Obtained",
+                                  style: TextStyle(
+                                    color: Color(0xFF64748B),
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w500,
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        if (item.streamName != null && item.streamName!.isNotEmpty)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF3E8FF),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFE9D5FF)),
+                            Text(
+                              "$totalMarks / $maxMarks",
+                              style: const TextStyle(
+                                color: Color(0xFF0F172A),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.menu_book_rounded, size: 12, color: Color(0xFF7E22CE)),
-                                const SizedBox(width: 4),
-                                Text(
-                                  item.streamName!,
-                                  style: const TextStyle(
-                                    color: Color(0xFF7E22CE),
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
+                          ],
+                        ),
+
+                        if (perc != null) ...[
+                          const SizedBox(height: 8),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: LinearProgressIndicator(
+                                    value: (perc / 100).clamp(0.0, 1.0),
+                                    minHeight: 6.5,
+                                    backgroundColor: const Color(0xFFE2E8F0),
+                                    valueColor: AlwaysStoppedAnimation<Color>(
+                                      perc >= 70
+                                          ? const Color(0xFF16A34A)
+                                          : perc >= 40
+                                              ? const Color(0xFF0284C7)
+                                              : const Color(0xFFDC2626),
+                                    ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              const SizedBox(width: 10),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: (perc >= 70
+                                          ? const Color(0xFF16A34A)
+                                          : perc >= 40
+                                              ? const Color(0xFF0284C7)
+                                              : const Color(0xFFDC2626))
+                                      .withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  "$perc%",
+                                  style: TextStyle(
+                                    color: perc >= 70
+                                        ? const Color(0xFF16A34A)
+                                        : perc >= 40
+                                            ? const Color(0xFF0284C7)
+                                            : const Color(0xFFDC2626),
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
+                        ],
+                      ],
+                    ],
+                  ),
+                ),
+
+                // Footer Row: Submitted Timestamp & View Action Prompt
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFF64748B)),
+                        const SizedBox(width: 5),
+                        Text(
+                          "Submitted: ${_formatDateTime(item.submittedAt)}",
+                          style: const TextStyle(
+                            color: Color(0xFF64748B),
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Row(
+                      children: [
+                        Text(
+                          "Evaluate",
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 11,
+                          color: AppColors.primary,
+                        ),
                       ],
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(width: 8),
-              // Status Badge
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: statusColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(7),
-                  border: Border.all(
-                    color: statusColor.withValues(alpha: 0.3),
-                  ),
-                ),
-                child: Text(
-                  statusText,
-                  style: TextStyle(
-                    color: statusColor,
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 10),
-
-          // Ref Number & Session Banner
-          if (item.refNumber != null && item.refNumber!.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0F9FF),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFBAE6FD)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.tag_rounded, size: 15, color: Color(0xFF0369A1)),
-                      const SizedBox(width: 4),
-                      Text(
-                        "Ref: ${item.refNumber!}",
-                        style: const TextStyle(
-                          color: Color(0xFF0369A1),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (item.sessionYear != null && item.sessionYear!.isNotEmpty)
-                    Text(
-                      "Session: ${item.sessionYear!}",
-                      style: const TextStyle(
-                        color: Color(0xFF0284C7),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
-
-          // Details Box (Father Name, Test Mode, Attempt No, Marks)
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF1F5F9)),
-            ),
-            child: Column(
-              children: [
-                if (item.fatherName != null && item.fatherName!.isNotEmpty)
-                  _buildDetailRow(
-                    icon: Icons.person_outline_rounded,
-                    label: "Father Name",
-                    value: item.fatherName!,
-                  ),
-                if (item.testMode != null || item.attemptNo != null) ...[
-                  if (item.fatherName != null && item.fatherName!.isNotEmpty) const SizedBox(height: 6),
-                  _buildDetailRow(
-                    icon: Icons.laptop_mac_rounded,
-                    label: "Test Mode",
-                    value: "${(item.testMode ?? 'online').toUpperCase()} (Attempt #${item.attemptNo ?? 1})",
-                  ),
-                ],
-                if (item.grandTotalMarks != null && item.grandMaxMarks != null) ...[
-                  const SizedBox(height: 6),
-                  _buildDetailRow(
-                    icon: Icons.grade_rounded,
-                    label: "Marks Obtained",
-                    value: "${item.grandTotalMarks} / ${item.grandMaxMarks}${item.percentage != null ? ' (${item.percentage}%)' : ''}",
-                  ),
-                ],
               ],
             ),
           ),
-
-          // Footer Row: Submitted At Timestamp
-          if (item.submittedAt != null && item.submittedAt!.isNotEmpty) ...[
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 8),
-              child: Divider(height: 1, thickness: 0.7, color: Color(0xFFF1F5F9)),
-            ),
-            Row(
-              children: [
-                const Icon(Icons.access_time_rounded, size: 14, color: Color(0xFF64748B)),
-                const SizedBox(width: 5),
-                Text(
-                  "Submitted: ${_formatDateTime(item.submittedAt)}",
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildDetailRow({
     required IconData icon,
@@ -567,7 +860,7 @@ class TestResultsScreen extends StatelessWidget {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF64748B)),
+        Icon(icon, size: 14.5, color: const Color(0xFF64748B)),
         const SizedBox(width: 6),
         Text(
           "$label: ",

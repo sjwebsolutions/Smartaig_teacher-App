@@ -242,7 +242,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                 _buildSectionDropdown(),
                 const SizedBox(height: 10),
                 _buildSubjectDropdown(),
-                const SizedBox(height: 15),
+                const SizedBox(height: 10),
                 Obx(() {
                   bool needsStream = marksController.uniqueStreamsForSelectedClass.isNotEmpty;
                   final isAllSelected = marksController.selectedClassId.value != null &&
@@ -280,7 +280,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                       if (marksController.isLocked.value)
                         Container(
                           width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 16),
+                          margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: Colors.red.withValues(alpha: 0.1),
@@ -302,7 +302,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                         ),
                       _buildAddedSubjectsCard(),
                       _buildSummaryCard(),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -310,7 +310,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
                           Text(isGrading ? "Grade" : "Marks", style: AppTextStyles.bodySmall.copyWith(color: AppColors.black.withValues(alpha: 0.5))),
                         ],
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 10),
                       _buildStudentList(),
                       const SizedBox(height: 24),
                       _buildSaveButton(),
@@ -1356,7 +1356,7 @@ class _MarksEntryScreenState extends State<MarksEntryScreen> {
     
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.white,

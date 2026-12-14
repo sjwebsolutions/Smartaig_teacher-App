@@ -663,6 +663,19 @@ class _HomeworkDetailScreenState extends State<HomeworkDetailScreen> {
                       child: CircularProgressIndicator(color: Colors.white),
                     );
                   },
+                  errorBuilder: (context, error, stackTrace) => const Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.broken_image_rounded, color: Colors.white70, size: 48),
+                        SizedBox(height: 8),
+                        Text(
+                          "Failed to load image",
+                          style: TextStyle(color: Colors.white70, fontSize: 14),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),

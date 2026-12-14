@@ -57,6 +57,9 @@ import 'view/admit_card_scanner_screen.dart';
 import 'view/admit_card_detail_screen.dart';
 import 'modules/admit_card_scanner_module.dart';
 import 'view/leaves_screen.dart';
+import 'view/fee_management_screen.dart';
+import 'view/student_fee_detail_screen.dart';
+import 'modules/fee_module.dart';
 import 'view/events_screen.dart';
 import 'view/event_pass_detail_screen.dart';
 import 'view/event_entry_screen.dart';
@@ -445,6 +448,16 @@ class _MyAppState extends State<MyApp> {
         GetPage(
           name: '/testEvaluationForm',
           page: () => const TestEvaluationFormScreen(),
+        ),
+        GetPage(
+          name: '/feeManagement',
+          page: () => const FeeManagementScreen(),
+          binding: FeeBinding(),
+        ),
+        GetPage(
+          name: '/studentFeeDetail',
+          page: () => const StudentFeeDetailScreen(),
+          binding: FeeBinding(),
         ),
       ],
     );

@@ -206,7 +206,7 @@ class BannerWidget extends StatelessWidget {
                             Text(
                               "No Image",
                               style: TextStyle(
-                                color: AppColors.black,
+                                color: AppColors.primary,
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
                               ),

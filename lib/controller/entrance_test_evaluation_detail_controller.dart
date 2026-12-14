@@ -42,6 +42,19 @@ class EntranceTestEvaluationDetailController extends GetxController {
     }
   }
 
+  bool get isEvaluationLocked {
+    final status = (evaluation?.evaluationStatus ?? evaluation?.resultStatus ?? "").toLowerCase();
+    final isLockedPerm = permissions?.isLocked ?? false;
+    final canEditPerm = permissions?.canEdit;
+    if (isLockedPerm || status == 'locked' || status == 'completed' || status == 'evaluated') {
+      return true;
+    }
+    if (canEditPerm == false) {
+      return true;
+    }
+    return false;
+  }
+
   Future<void> fetchEvaluationDetail(dynamic id) async {
     try {
       isLoading.value = true;
@@ -50,6 +63,12 @@ class EntranceTestEvaluationDetailController extends GetxController {
 
       final response = await _service.getEvaluationDetail(id);
       detailModel.value = response;
+
+      if (isEvaluationLocked) {
+        selectedAction.value = 'lock';
+      } else {
+        selectedAction.value = 'draft';
+      }
 
       // Initialize values from fetched data
       if (response.data?.evaluation != null) {
@@ -84,6 +103,11 @@ class EntranceTestEvaluationDetailController extends GetxController {
   Future<bool> saveEvaluation({String? action, String? actionOverride}) async {
     try {
       if (registrationId == null) return false;
+
+      if (isEvaluationLocked) {
+        AppSnackBar.error("Evaluation is finalized & locked. Editing is disabled.");
+        return false;
+      }
 
       // Validate question marks against max marks
       for (var q in questions) {
@@ -181,7 +205,6 @@ class EntranceTestEvaluationDetailController extends GetxController {
       );
 
       if (response.success == true) {
-        AppSnackBar.success(response.message ?? "Evaluation saved successfully!");
         fetchEvaluationDetail(registrationId);
         return true;
       } else {

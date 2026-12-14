@@ -172,13 +172,32 @@ class BannerScreen extends GetView<BannerController> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.image_not_supported_outlined, size: 60, color: Colors.grey[300]),
+          Icon(
+            Icons.image_not_supported_outlined,
+            size: 60,
+            color: AppColors.primary.withValues(alpha: 0.4),
+          ),
           const SizedBox(height: 16),
-          Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.primary,
+            ),
+          ),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 40),
-            child: Text(subtitle, textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[500])),
+            child: Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.primary.withValues(alpha: 0.6),
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ),
         ],
       ),

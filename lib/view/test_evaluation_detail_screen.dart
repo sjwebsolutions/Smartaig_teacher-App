@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
@@ -38,27 +39,29 @@ class TestEvaluationDetailScreen extends StatelessWidget {
     }
   }
 
+  String _getInitials(String? name) {
+    if (name == null || name.trim().isEmpty) return "?";
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return parts[0][0].toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.isRegistered<EntranceTestEvaluationDetailController>()
         ? Get.find<EntranceTestEvaluationDetailController>()
         : Get.put(EntranceTestEvaluationDetailController());
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppGradients.primary(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomCenter,
-        ),
-      ),
-      child: Scaffold(
+    return Scaffold(
+      backgroundColor: const Color(0xFFEBF5F7),
+      appBar: const AppTopBar(
         backgroundColor: Colors.transparent,
-        appBar: const AppTopBar(
-          backgroundColor: Colors.transparent,
-          title: "Evaluation Details",
-          showBack: true,
-          showDivider: false,
-        ),
+        title: "Evaluation Details",
+        showBack: true,
+        showDivider: false,
+      ),
         floatingActionButton: Obx(() {
           final canEdit = controller.permissions?.canEdit ?? true;
           final isLocked = controller.permissions?.isLocked ?? false;
@@ -100,7 +103,7 @@ class TestEvaluationDetailScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: AppColors.red.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
@@ -169,11 +172,11 @@ class TestEvaluationDetailScreen extends StatelessWidget {
           return SafeArea(
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Candidate Info Header Card
+                  // Candidate Info Header Card (Name, Class, Square Image)
                   if (candidate != null) _buildCandidateCard(candidate),
 
                   const SizedBox(height: 12),
@@ -237,68 +240,124 @@ class TestEvaluationDetailScreen extends StatelessWidget {
             ),
           );
         }),
-      ),
-    );
+      );
   }
 
+  // Header Card with Student Name, Class, and Square Image
   Widget _buildCandidateCard(EvaluationCandidateInfo candidate) {
+    final String candidateName = candidate.fullName?.isNotEmpty == true ? candidate.fullName! : "Candidate";
+    final String initials = _getInitials(candidateName);
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08), width: 1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
-                  shape: BoxShape.circle,
+          // Candidate Photo / Avatar (Square Shape)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.primary.withValues(alpha: 0.85),
+                    AppColors.primary,
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                 ),
-                child: const Center(
-                  child: Icon(Icons.person_rounded, color: Color(0xFF1D4ED8), size: 24),
-                ),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: AppColors.primary.withValues(alpha: 0.15), width: 1),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      candidate.fullName?.isNotEmpty == true ? candidate.fullName! : "N/A",
-                      style: const TextStyle(
-                        color: Color(0xFF0F172A),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+              child: (candidate.studentImage != null && candidate.studentImage!.isNotEmpty)
+                  ? CachedNetworkImage(
+                      imageUrl: candidate.studentImage!,
+                      width: 50,
+                      height: 50,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Center(
+                        child: Text(
+                          initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      errorWidget: (context, url, err) => Center(
+                        child: Text(
+                          initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    )
+                  : Center(
+                      child: Text(
+                        initials,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        if (candidate.className != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFBFDBFE)),
-                            ),
-                            child: Text(
+            ),
+          ),
+          const SizedBox(width: 14),
+
+          // Name and Class Tag
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  candidateName,
+                  style: const TextStyle(
+                    color: Color(0xFF0F172A),
+                    fontSize: 16.5,
+                    fontWeight: FontWeight.bold,
+                    height: 1.25,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    if (candidate.className != null && candidate.className!.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEFF6FF),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFFBFDBFE)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.school_outlined, size: 13, color: Color(0xFF1D4ED8)),
+                            const SizedBox(width: 4),
+                            Text(
                               candidate.className!,
                               style: const TextStyle(
                                 color: Color(0xFF1D4ED8),
@@ -306,63 +365,35 @@ class TestEvaluationDetailScreen extends StatelessWidget {
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                        if (candidate.refNumber != null)
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
-                              borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: const Color(0xFFE2E8F0)),
-                            ),
-                            child: Text(
-                              "Ref: ${candidate.refNumber!}",
+                          ],
+                        ),
+                      ),
+                    if (candidate.streamName != null && candidate.streamName!.isNotEmpty)
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF3E8FF),
+                          borderRadius: BorderRadius.circular(6),
+                          border: Border.all(color: const Color(0xFFE9D5FF)),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.menu_book_rounded, size: 13, color: Color(0xFF7E22CE)),
+                            const SizedBox(width: 4),
+                            Text(
+                              candidate.streamName!,
                               style: const TextStyle(
-                                color: Color(0xFF334155),
+                                color: Color(0xFF7E22CE),
                                 fontSize: 11.5,
-                                fontWeight: FontWeight.w600,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                          ),
-                      ],
-                    ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: const Color(0xFFF1F5F9)),
-            ),
-            child: Column(
-              children: [
-                if (candidate.fatherName != null && candidate.fatherName!.isNotEmpty)
-                  _buildDetailRow(
-                    icon: Icons.person_outline_rounded,
-                    label: "Father Name",
-                    value: candidate.fatherName!,
-                  ),
-                if (candidate.blueprintTitle != null) ...[
-                  if (candidate.fatherName != null) const SizedBox(height: 5),
-                  _buildDetailRow(
-                    icon: Icons.assignment_outlined,
-                    label: "Test Paper",
-                    value: candidate.blueprintTitle!,
-                  ),
-                ],
-                if (candidate.testMode != null || candidate.attemptNo != null) ...[
-                  const SizedBox(height: 5),
-                  _buildDetailRow(
-                    icon: Icons.laptop_mac_rounded,
-                    label: "Mode",
-                    value: "${(candidate.testMode ?? 'online').toUpperCase()} (Attempt #${candidate.attemptNo ?? 1})",
-                  ),
-                ],
               ],
             ),
           ),
@@ -381,11 +412,11 @@ class TestEvaluationDetailScreen extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -412,7 +443,7 @@ class TestEvaluationDetailScreen extends StatelessWidget {
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
                   color: statusColor.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
@@ -498,11 +529,11 @@ class TestEvaluationDetailScreen extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -516,7 +547,7 @@ class TestEvaluationDetailScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
                   color: AppColors.primary,
                   borderRadius: BorderRadius.circular(6),
@@ -838,47 +869,14 @@ class TestEvaluationDetailScreen extends StatelessWidget {
     return "";
   }
 
-  Widget _buildDetailRow({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Row(
-      children: [
-        Icon(icon, size: 14, color: const Color(0xFF64748B)),
-        const SizedBox(width: 6),
-        Text(
-          "$label: ",
-          style: const TextStyle(
-            color: Color(0xFF64748B),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(
-              color: Color(0xFF334155),
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildEmptyCard(String message) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
       child: Center(
         child: Text(

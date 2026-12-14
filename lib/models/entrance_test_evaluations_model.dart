@@ -138,6 +138,7 @@ class EntranceTestEvaluationCandidate {
   num? grandMaxMarks;
   num? percentage;
   String? resultStatus;
+  String? studentImage;
 
   EntranceTestEvaluationCandidate({
     this.registrationId,
@@ -155,6 +156,7 @@ class EntranceTestEvaluationCandidate {
     this.grandMaxMarks,
     this.percentage,
     this.resultStatus,
+    this.studentImage,
   });
 
   factory EntranceTestEvaluationCandidate.fromJson(Map<String, dynamic> json) {
@@ -174,6 +176,7 @@ class EntranceTestEvaluationCandidate {
       grandMaxMarks: json['grand_max_marks'] as num?,
       percentage: json['percentage'] as num?,
       resultStatus: json['result_status'] as String?,
+      studentImage: (json['student_image'] ?? json['photo_url'] ?? json['image'] ?? json['student_photo']) as String?,
     );
   }
 
@@ -194,6 +197,7 @@ class EntranceTestEvaluationCandidate {
       'grand_max_marks': grandMaxMarks,
       'percentage': percentage,
       'result_status': resultStatus,
+      'student_image': studentImage,
     };
   }
 }

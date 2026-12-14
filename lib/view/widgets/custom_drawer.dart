@@ -96,6 +96,14 @@ class CustomDrawer extends StatelessWidget {
                         Get.toNamed('/marksEntry');
                       },
                     ),
+                    _buildMenuItem(
+                      icon: Icons.account_balance_wallet_rounded,
+                      title: "Fee Collection",
+                      onTap: () {
+                        Get.back();
+                        Get.toNamed('/feeManagement');
+                      },
+                    ),
                     _buildSectionHeader("App Settings"),
                     _buildMenuItem(
                       icon: Icons.settings_rounded,

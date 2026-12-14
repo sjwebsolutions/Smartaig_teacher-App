@@ -154,6 +154,15 @@ class AcademicModuleGrid extends StatelessWidget {
                 Get.toNamed('/viewMarks');
               },
             ),
+            ModuleItem(
+              title: "Fee Collection",
+              icon: Icons.account_balance_wallet_rounded,
+              color: const Color(0xFFD97706),
+              isEnabled: true,
+              onTap: () {
+                Get.toNamed('/feeManagement');
+              },
+            ),
           ],
         ),
         ModuleCategory(
