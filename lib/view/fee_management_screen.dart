@@ -116,104 +116,7 @@ class FeeManagementScreen extends GetView<FeeController> {
                         const SizedBox(height: 12),
                       ],
 
-                      // Month Selection Dropdown
-                      if (filterData.months != null && filterData.months!.isNotEmpty) ...[
-                        _buildSectionTitle("SELECT MONTH"),
-                        const SizedBox(height: 6),
-                        _buildDropdownCard(
-                          icon: Icons.date_range_rounded,
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<int>(
-                              isExpanded: true,
-                              value: controller.selectedMonthId.value,
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
-                              dropdownColor: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              items: filterData.months!.map((item) {
-                                return DropdownMenuItem<int>(
-                                  value: item.id,
-                                  child: Text(item.displayName ?? item.monthName ?? "", style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                                );
-                              }).toList(),
-                              onChanged: (val) {
-                                controller.selectedMonthId.value = val;
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
 
-                      // Fee Mode & Status Filters
-                      Row(
-                        children: [
-                          if (filterData.feeModes != null && filterData.feeModes!.isNotEmpty)
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSectionTitle("FEE MODE"),
-                                  const SizedBox(height: 6),
-                                  _buildDropdownCard(
-                                    icon: Icons.payment_rounded,
-                                    child: DropdownButtonHideUnderline(
-                                      child: DropdownButton<String>(
-                                        isExpanded: true,
-                                        value: controller.selectedFeeMode.value,
-                                        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
-                                        dropdownColor: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                        items: filterData.feeModes!.map((item) {
-                                          return DropdownMenuItem<String>(
-                                            value: item.value,
-                                            child: Text(item.label ?? "", style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                                          );
-                                        }).toList(),
-                                        onChanged: (val) {
-                                          controller.selectedFeeMode.value = val;
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          if (filterData.feeModes != null && filterData.balanceStatuses != null)
-                            const SizedBox(width: 10),
-                          if (filterData.balanceStatuses != null && filterData.balanceStatuses!.isNotEmpty)
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  _buildSectionTitle("STATUS"),
-                                  const SizedBox(height: 6),
-                                  _buildDropdownCard(
-                                    icon: Icons.filter_alt_rounded,
-                                    child: DropdownButtonHideUnderline(
-                                      child: DropdownButton<String>(
-                                        isExpanded: true,
-                                        value: controller.selectedBalanceStatus.value,
-                                        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
-                                        dropdownColor: Colors.white,
-                                        borderRadius: BorderRadius.circular(14),
-                                        items: filterData.balanceStatuses!.map((item) {
-                                          return DropdownMenuItem<String>(
-                                            value: item.value,
-                                            child: Text(item.label ?? "", style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
-                                          );
-                                        }).toList(),
-                                        onChanged: (val) {
-                                          controller.selectedBalanceStatus.value = val;
-                                        },
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
                     ],
 
                     // Report Content Area
@@ -226,7 +129,6 @@ class FeeManagementScreen extends GetView<FeeController> {
                       }
 
                       final reportData = controller.feeReport.value?.data;
-                      final summary = reportData?.summary;
                       final students = controller.filteredStudents;
 
                       if (reportData == null) {
@@ -236,41 +138,8 @@ class FeeManagementScreen extends GetView<FeeController> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // Summary Card
-                          if (summary != null) ...[
-                            _buildSummaryCard(summary),
-                            const SizedBox(height: 14),
-                          ],
 
-                          // Instant Search Bar
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.04),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              onChanged: (val) {
-                                controller.searchQuery.value = val;
-                              },
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
-                              decoration: InputDecoration(
-                                hintText: "Search student name, roll no, adm no...",
-                                hintStyle: TextStyle(fontSize: 12.5, color: Colors.grey.shade400),
-                                prefixIcon: const Icon(Icons.search_rounded, color: AppColors.primary, size: 18),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                              ),
-                            ),
-                          ),
+
 
                           // Student List Header
                           Row(
@@ -374,129 +243,14 @@ class FeeManagementScreen extends GetView<FeeController> {
     );
   }
 
-  Widget _buildSummaryCard(FeeSummaryData summary) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15), width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF2C3E75), Color(0xFF19244D)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(10),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.analytics_rounded, color: Colors.white, size: 20),
-              ),
-              const SizedBox(width: 12),
-              const Text(
-                "FEE COLLECTION SUMMARY",
-                style: TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.primary,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              _buildSummaryHeroBox("Total Students", "${summary.totalStudents ?? 0}", AppColors.primary, AppColors.primary.withValues(alpha: 0.06), AppColors.primary.withValues(alpha: 0.15)),
-              const SizedBox(width: 8),
-              _buildSummaryHeroBox("Due Students", "${summary.dueStudentsCount ?? 0}", Colors.orange.shade800, Colors.orange.shade50, Colors.orange.shade200),
-              const SizedBox(width: 8),
-              _buildSummaryHeroBox("Cleared", "${summary.clearedStudentsCount ?? 0}", const Color(0xFF059669), const Color(0xFFECFDF5), const Color(0xFFA7F3D0)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              _buildSummaryHeroBox("Total Fees", "₹${summary.totalFees ?? 0}", AppColors.primary, AppColors.primary.withValues(alpha: 0.06), AppColors.primary.withValues(alpha: 0.15)),
-              const SizedBox(width: 8),
-              _buildSummaryHeroBox("Paid Amount", "₹${summary.totalPaid ?? 0}", const Color(0xFF059669), const Color(0xFFECFDF5), const Color(0xFFA7F3D0)),
-              const SizedBox(width: 8),
-              _buildSummaryHeroBox("Balance Due", "₹${summary.totalBalance ?? 0}", const Color(0xFFE11D48), const Color(0xFFFFF1F2), const Color(0xFFFECDD3)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildSummaryHeroBox(String label, String value, Color textColor, Color bgColor, Color borderColor) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: borderColor, width: 1.2),
-        ),
-        child: Column(
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 9.5,
-                color: Colors.grey.shade700,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              value,
-              style: TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w900,
-                color: textColor,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Widget _buildStudentFeeCard(BuildContext context, FeeStudentData student) {
     final bool isCleared = student.isCleared ?? false;
     final Color statusColor = isCleared ? const Color(0xFF059669) : const Color(0xFFE11D48);
     final Color statusBg = isCleared ? const Color(0xFFECFDF5) : const Color(0xFFFFF1F2);
 
-    return GestureDetector(
-      onTap: () {
-        Get.toNamed('/studentFeeDetail', arguments: {
-          'studentId': student.studentId,
-          'studentName': student.studentName,
-        });
-      },
-      child: Container(
+    return Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.white,
@@ -595,7 +349,6 @@ class FeeManagementScreen extends GetView<FeeController> {
             ),
           ],
         ),
-      ),
     );
   }
 

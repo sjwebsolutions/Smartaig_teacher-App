@@ -791,47 +791,43 @@ class DashboardScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Expanded(
-            child: Text(
-              "Teacher Rating",
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Color(0xFF0F172A),
-                fontSize: 13.5,
-                fontWeight: FontWeight.bold,
-              ),
+          const Text(
+            "Teacher Rating",
+            style: TextStyle(
+              color: Color(0xFF0F172A),
+              fontSize: 13.5,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 6),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ...List.generate(
-                5,
-                (index) => const Padding(
-                  padding: EdgeInsets.only(right: 1),
-                  child: Icon(
-                    Icons.star_rounded,
-                    color: Color(0xFFF59E0B),
-                    size: 16,
+          Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ...List.generate(
+                  5,
+                  (index) => const Padding(
+                    padding: EdgeInsets.only(right: 1),
+                    child: Icon(
+                      Icons.star_rounded,
+                      color: Color(0xFFF59E0B),
+                      size: 15,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              const Text(
-                "5.0",
-                style: TextStyle(
-                  color: Color(0xFFF59E0B),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.bold,
+                const SizedBox(width: 3),
+                const Text(
+                  "5.0",
+                  style: TextStyle(
+                    color: Color(0xFFF59E0B),
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(width: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
               color: const Color(0xFF16A34A),
               borderRadius: BorderRadius.circular(8),
@@ -1479,110 +1475,394 @@ class DashboardScreen extends StatelessWidget {
   }
 
   Widget _buildAttendanceCard(DashboardController controller, EdgeInsets margin, EdgeInsets padding) {
-    return Container(
-      margin: margin,
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            blurRadius: 15,
-            offset: const Offset(0, 5),
+    return Obx(() {
+      final isLoading = controller.isLoading.value;
+      final data = controller.dashboard.value?.data;
+      final attendance = data?.todayAttendance;
+      final todayHoliday = data?.todayHoliday;
+      final isWeeklyOff = data?.isWeeklyOff == true;
+
+      final now = DateTime.now();
+      final isSunday = now.weekday == DateTime.sunday;
+      final dayName = DateFormat('EEEE').format(now).toLowerCase();
+      final weeklyOffDays = data?.attendanceSettings?.weeklyOffDays?.map((d) => d.toLowerCase()).toList() ?? [];
+
+      final isWeeklyOffDay = isWeeklyOff || isSunday || weeklyOffDays.contains(dayName);
+
+      final String? statusCode = attendance?.statusCode?.toUpperCase();
+      final String? status = attendance?.status?.toLowerCase();
+      final String? statusLabel = attendance?.statusLabel;
+      final bool isMarked = attendance?.isMarked ?? false;
+      final bool localClockedIn = controller.isMarked.value || controller.clockInTime.value != null;
+
+      final bool isHoliday = isWeeklyOffDay ||
+          status == "holiday" ||
+          status == "weekly_off" ||
+          statusCode == "H" ||
+          statusCode == "WO" ||
+          (statusLabel != null && (statusLabel.toLowerCase().contains("holiday") || statusLabel.toLowerCase().contains("weekly off") || statusLabel.toLowerCase().contains("sunday"))) ||
+          (todayHoliday != null && todayHoliday.toString().isNotEmpty && todayHoliday != false);
+
+      // --- HOLIDAY / WEEKLY OFF HERO CARD VIEW ---
+      if (isHoliday) {
+        String holidayTitle = "School Holiday";
+        String holidayDesc = "Today is a school holiday.";
+        String? holidayDate;
+
+        if (todayHoliday != null) {
+          if (todayHoliday is String && todayHoliday.toString().trim().isNotEmpty) {
+            holidayTitle = todayHoliday.toString().trim();
+          } else if (todayHoliday is Map) {
+            final name = todayHoliday['name'] ?? todayHoliday['title'] ?? todayHoliday['holiday_name'] ?? todayHoliday['reason'] ?? todayHoliday['event_name'];
+            if (name != null && name.toString().trim().isNotEmpty) {
+              holidayTitle = name.toString().trim();
+            }
+            final desc = todayHoliday['description'] ?? todayHoliday['remarks'] ?? todayHoliday['detail'] ?? todayHoliday['note'] ?? todayHoliday['message'];
+            if (desc != null && desc.toString().trim().isNotEmpty) {
+              holidayDesc = desc.toString().trim();
+            }
+            final dateVal = todayHoliday['date'] ?? todayHoliday['from_date'] ?? todayHoliday['formatted_date'];
+            if (dateVal != null && dateVal.toString().trim().isNotEmpty) {
+              holidayDate = dateVal.toString().trim();
+            }
+          }
+        } else if (isWeeklyOffDay) {
+          holidayTitle = isSunday ? "Sunday - Weekly Off" : "Weekly Off";
+          holidayDesc = "Today is ${isSunday ? 'Sunday' : 'a weekly off day'}. School is closed and attendance is not required. Enjoy your weekend!";
+        } else if (statusLabel != null && statusLabel.trim().isNotEmpty) {
+          holidayTitle = statusLabel.trim();
+        }
+
+        if (holidayDesc == "Today is a school holiday." && attendance?.remarks != null && attendance!.remarks!.trim().isNotEmpty) {
+          holidayDesc = attendance.remarks!.trim();
+        }
+
+        // App Theme Matched Colors
+        final Color themeColor = isWeeklyOffDay ? const Color(0xFF009EA6) : const Color(0xFFD97706);
+        final Color themeColorDark = isWeeklyOffDay ? const Color(0xFF007A87) : const Color(0xFFB45309);
+        final Color badgeBg = isWeeklyOffDay ? const Color(0xFFE0F2FE) : const Color(0xFFFEF3C7);
+        final Color iconBgStart = isWeeklyOffDay ? const Color(0xFF009EA6) : const Color(0xFFF59E0B);
+        final Color iconBgEnd = isWeeklyOffDay ? const Color(0xFF00A3E0) : const Color(0xFFD97706);
+
+        return Container(
+          margin: margin,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.08),
+                blurRadius: 15,
+                offset: const Offset(0, 5),
+              ),
+            ],
+            border: Border.all(color: themeColor.withValues(alpha: 0.25), width: 1.2),
           ),
-        ],
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.05), width: 1),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Obx(() {
-              final isLoading = controller.isLoading.value;
-              final attendance = controller.dashboard.value?.data?.todayAttendance;
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top Header Row
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            color: themeColor.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(
+                            Icons.fact_check_rounded,
+                            color: themeColor,
+                            size: 17,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          "Daily Attendance",
+                          style: AppTextStyles.body.copyWith(
+                            color: AppColors.black.withValues(alpha: 0.8),
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          isWeeklyOffDay ? (isSunday ? "SUNDAY OFF" : "WEEKLY OFF") : "HOLIDAY",
+                          style: TextStyle(
+                            color: themeColorDark,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                            letterSpacing: 0.5,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1, thickness: 0.6, color: Color(0xFFE2E8F0)),
               
-              final String? statusCode = attendance?.statusCode?.toUpperCase();
-              final String? status = attendance?.status?.toLowerCase();
-              final String? statusLabel = attendance?.statusLabel;
-              final bool isMarked = attendance?.isMarked ?? false;
-              // Check if teacher has clocked in during current session
-              final bool localClockedIn = controller.isMarked.value || controller.clockInTime.value != null;
+              // Main Content
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [iconBgStart, iconBgEnd],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: themeColor.withValues(alpha: 0.25),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        isWeeklyOffDay ? Icons.weekend_rounded : Icons.celebration_rounded,
+                        color: Colors.white,
+                        size: 25,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            holidayTitle,
+                            style: const TextStyle(
+                              color: Color(0xFF0F172A),
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 3),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_month_rounded,
+                                size: 13,
+                                color: themeColor,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                holidayDate ?? DateFormat('EEEE, dd MMMM yyyy').format(DateTime.now()),
+                                style: const TextStyle(
+                                  color: Color(0xFF64748B),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+                            ),
+                            child: Text(
+                              holidayDesc,
+                              style: const TextStyle(
+                                color: Color(0xFF334155),
+                                fontSize: 12.5,
+                                height: 1.35,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              maxLines: 3,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              
+              // Bottom Footer Ribbon
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [iconBgStart, iconBgEnd],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(11),
+                    bottomRight: Radius.circular(11),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.stars_rounded,
+                      color: Colors.white,
+                      size: 15,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        isWeeklyOffDay
+                            ? "Sunday Weekly Off • Enjoy your weekend!"
+                            : "Official School Holiday • Enjoy your day off!",
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }
 
-              String statusText;
-              Color statusColor;
+      // --- WORKING DAY ATTENDANCE CARD VIEW ---
+      String statusText;
+      Color statusColor;
 
-              if (isLoading && attendance == null) {
-                statusText = "Checking...";
-                statusColor = Colors.grey;
-              } else if (status == "leave" || statusCode == "L" || (statusLabel != null && statusLabel.toLowerCase().contains("leave"))) {
-                statusText = statusLabel ?? "On Leave";
-                statusColor = Colors.orange;
-              } else if (status == "present" || statusCode == "P" || localClockedIn || (isMarked && (status == "present" || attendance?.clockIn != null))) {
-                statusText = statusLabel ?? "Present";
-                statusColor = AppColors.green;
-              } else if (status == "absent" || statusCode == "A") {
-                statusText = statusLabel ?? "Absent";
-                statusColor = AppColors.red;
-              } else if (status == "half_day" || status == "halfday" || statusCode == "HD" || (statusLabel != null && statusLabel.toLowerCase().contains("half"))) {
-                statusText = statusLabel ?? "Half Day";
-                statusColor = Colors.purple;
-              } else if (status == "holiday" || statusCode == "H" || (statusLabel != null && statusLabel.toLowerCase().contains("holiday"))) {
-                statusText = statusLabel ?? "Holiday";
-                statusColor = Colors.blue;
-              } else if (statusLabel != null && statusLabel.isNotEmpty) {
-                statusText = statusLabel;
-                statusColor = isMarked ? AppColors.green : Colors.orange;
-              } else {
-                statusText = "Not marked yet";
-                statusColor = Colors.orange;
-              }
-              Color bgColor = statusColor.withValues(alpha: 0.1);
+      if (isLoading && attendance == null && todayHoliday == null && !isWeeklyOffDay) {
+        statusText = "Checking...";
+        statusColor = Colors.grey;
+      } else if (status == "leave" || statusCode == "L" || (statusLabel != null && statusLabel.toLowerCase().contains("leave"))) {
+        statusText = statusLabel ?? "On Leave";
+        statusColor = Colors.orange;
+      } else if (status == "present" || statusCode == "P" || localClockedIn || (isMarked && (status == "present" || attendance?.clockIn != null))) {
+        statusText = statusLabel ?? "Present";
+        statusColor = AppColors.green;
+      } else if (status == "absent" || statusCode == "A") {
+        statusText = statusLabel ?? "Absent";
+        statusColor = AppColors.red;
+      } else if (status == "half_day" || status == "halfday" || statusCode == "HD" || (statusLabel != null && statusLabel.toLowerCase().contains("half"))) {
+        statusText = statusLabel ?? "Half Day";
+        statusColor = Colors.purple;
+      } else if (statusLabel != null && statusLabel.isNotEmpty) {
+        statusText = statusLabel;
+        statusColor = isMarked ? AppColors.green : Colors.orange;
+      } else {
+        statusText = "Not marked yet";
+        statusColor = Colors.orange;
+      }
+      Color bgColor = statusColor.withValues(alpha: 0.1);
 
-              return Row(
+      final clockIn = controller.clockInTime.value;
+      final clockOut = controller.clockOutTime.value;
+
+      return Container(
+        margin: margin,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primary.withValues(alpha: 0.08),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.05), width: 1),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(
-                    child: Text(
-                      "Daily Attendance",
-                      style: AppTextStyles.body.copyWith(
-                        color: AppColors.black.withValues(alpha: 0.8),
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.fact_check_rounded,
+                          color: AppColors.primary,
+                          size: 17,
+                        ),
                       ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                      const SizedBox(width: 8),
+                      Text(
+                        "Daily Attendance",
+                        style: AppTextStyles.body.copyWith(
+                          color: AppColors.black.withValues(alpha: 0.8),
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: bgColor,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      statusText.toUpperCase(),
-                      style: AppTextStyles.body.copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 10,
-                        letterSpacing: 0.5,
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: bgColor,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        statusText.toUpperCase(),
+                        style: AppTextStyles.body.copyWith(
+                          color: statusColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 10,
+                          letterSpacing: 0.5,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                 ],
-              );
-            }),
-
-            const SizedBox(height: 16),
-
-            Obx(() {
-              final isMarked = controller.isMarked.value;
-              final clockIn = controller.clockInTime.value;
-              final clockOut = controller.clockOutTime.value;
-
-              return IntrinsicHeight(
+              ),
+              const SizedBox(height: 16),
+              IntrinsicHeight(
                 child: Row(
                   children: [
                     Expanded(
@@ -1707,12 +1987,12 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-              );
-            }),
-          ],
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    });
   }
 
   Widget _buildTimingCard({

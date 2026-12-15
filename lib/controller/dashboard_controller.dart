@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -248,13 +249,52 @@ class DashboardController extends GetxController {
   }
 
   void handleScannerTap() {
+    final data = dashboard.value?.data;
+    final attendance = data?.todayAttendance;
+    final status = attendance?.status?.toLowerCase();
+    final statusCode = attendance?.statusCode?.toUpperCase();
+    final statusLabel = attendance?.statusLabel;
+    final todayHoliday = data?.todayHoliday;
+    final isWeeklyOff = data?.isWeeklyOff == true;
+
+    final now = DateTime.now();
+    final isSunday = now.weekday == DateTime.sunday;
+    final dayName = DateFormat('EEEE').format(now).toLowerCase();
+    final weeklyOffDays = data?.attendanceSettings?.weeklyOffDays?.map((d) => d.toLowerCase()).toList() ?? [];
+
+    final isWeeklyOffDay = isWeeklyOff || isSunday || weeklyOffDays.contains(dayName);
+
+    final isHoliday = isWeeklyOffDay ||
+        status == "holiday" ||
+        status == "weekly_off" ||
+        statusCode == "H" ||
+        statusCode == "WO" ||
+        (statusLabel != null && (statusLabel.toLowerCase().contains("holiday") || statusLabel.toLowerCase().contains("weekly off") || statusLabel.toLowerCase().contains("sunday"))) ||
+        (todayHoliday != null && todayHoliday.toString().isNotEmpty && todayHoliday != false);
+
+    if (isHoliday) {
+      Get.snackbar(
+        isWeeklyOffDay ? "Weekly Off" : "Holiday",
+        isWeeklyOffDay
+            ? "Today is Sunday (Weekly Off). QR scanning is disabled."
+            : "Today is a school holiday. QR scanning is disabled.",
+        backgroundColor: const Color(0xFF0284C7),
+        colorText: Colors.white,
+        snackPosition: SnackPosition.TOP,
+        margin: const EdgeInsets.all(12),
+        borderRadius: 12,
+        duration: const Duration(seconds: 3),
+      );
+      return;
+    }
+
     if (isMarked.value) {
       if (canClockOut) {
         Get.toNamed('/scanner', preventDuplicates: true);
       } else {
         Get.snackbar(
           "Wait",
-          "You can Clock-Out after ${minutesRemainingUntilClockOut} minutes",
+          "You can Clock-Out after $minutesRemainingUntilClockOut minutes",
           backgroundColor: const Color(0xFFEF4444), // Red
           colorText: Colors.white,
           snackPosition: SnackPosition.TOP,
