@@ -21,7 +21,7 @@ class FeeManagementScreen extends GetView<FeeController> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: const AppTopBar(
-          title: "Fee Collection",
+          title: "FEE COLLECTION",
           backgroundColor: Colors.transparent,
           showBack: true,
           showDivider: false,
@@ -47,76 +47,14 @@ class FeeManagementScreen extends GetView<FeeController> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (filterData != null) ...[
-                      // Session Header Card
-                      if (filterData.session != null)
-                        Container(
-                          width: double.infinity,
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: AppColors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.05),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: const Icon(Icons.calendar_today_rounded, color: AppColors.primary, size: 16),
-                              ),
-                              const SizedBox(width: 10),
-                              Text(
-                                "Academic Session: ${filterData.session}",
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13.5,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-
                       // Class Filter Dropdown
-                      if (filterData.inchargeClasses != null && filterData.inchargeClasses!.isNotEmpty) ...[
-                        _buildSectionTitle("SELECT CLASS"),
-                        const SizedBox(height: 6),
-                        _buildDropdownCard(
-                          icon: Icons.school_rounded,
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<InchargeClassData>(
-                              isExpanded: true,
-                              value: controller.selectedClass.value,
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
-                              dropdownColor: Colors.white,
-                              borderRadius: BorderRadius.circular(14),
-                              items: filterData.inchargeClasses!.map((item) {
-                                return DropdownMenuItem<InchargeClassData>(
-                                  value: item,
-                                  child: Text(item.displayName ?? item.className ?? "", style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
-                                );
-                              }).toList(),
-                              onChanged: (val) {
-                                controller.selectedClass.value = val;
-                              },
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
+                      _buildClassDropdown(filterData),
 
+                      // Select Section Dropdown
+                      _buildSectionDropdown(filterData),
 
+                      // Select Month Dropdown
+                      _buildMonthDropdown(filterData),
                     ],
 
                     // Report Content Area
@@ -131,60 +69,24 @@ class FeeManagementScreen extends GetView<FeeController> {
                       final reportData = controller.feeReport.value?.data;
                       final students = controller.filteredStudents;
 
-                      if (reportData == null) {
+                      if (reportData == null || students.isEmpty) {
                         return _buildEmptyState();
                       }
 
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-
-
-
-                          // Student List Header
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                "Student Fees List",
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                decoration: BoxDecoration(
-                                  color: AppColors.primary.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Text(
-                                  "${students.length} Students",
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          const SizedBox(height: 6),
+                          ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: students.length,
+                            separatorBuilder: (context, index) => const SizedBox(height: 10),
+                            itemBuilder: (context, index) {
+                              final student = students[index];
+                              return _buildStudentFeeCard(context, student);
+                            },
                           ),
-                          const SizedBox(height: 10),
-
-                          if (students.isEmpty)
-                            _buildEmptyState()
-                          else
-                            ListView.separated(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: students.length,
-                              separatorBuilder: (context, index) => const SizedBox(height: 10),
-                              itemBuilder: (context, index) {
-                                final student = students[index];
-                                return _buildStudentFeeCard(context, student);
-                              },
-                            ),
                           const SizedBox(height: 20),
                         ],
                       );
@@ -196,6 +98,227 @@ class FeeManagementScreen extends GetView<FeeController> {
           }),
         ),
       ),
+    );
+  }
+
+  Widget _buildClassDropdown(FeeFilterData filterData) {
+    final List<InchargeClassData?> classItems = [
+      null, // "All Classes"
+      if (filterData.inchargeClasses != null) ...filterData.inchargeClasses!,
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.12), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<InchargeClassData?>(
+              isExpanded: true,
+              value: classItems.contains(controller.selectedClass.value)
+                  ? controller.selectedClass.value
+                  : null,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
+              dropdownColor: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              items: classItems.map((item) {
+                return DropdownMenuItem<InchargeClassData?>(
+                  value: item,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(Icons.school_rounded, color: AppColors.primary, size: 16),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          item == null ? "All Classes" : (item.displayName ?? item.className ?? ""),
+                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.black87),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (val) {
+                controller.selectedClass.value = val;
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _buildSectionDropdown(FeeFilterData filterData) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle("SELECT SECTION"),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.12), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              isExpanded: true,
+              value: "All Sections",
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
+              dropdownColor: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              items: const [
+                DropdownMenuItem<String>(
+                  value: "All Sections",
+                  child: Row(
+                    children: [
+                      Icon(Icons.grid_view_rounded, color: Color(0xFF059669), size: 18),
+                      SizedBox(width: 10),
+                      Text("All Sections", style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: Colors.black87)),
+                    ],
+                  ),
+                ),
+              ],
+              onChanged: (val) {},
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _buildMonthDropdown(FeeFilterData filterData) {
+    final yearStr = filterData.session?.split('-').first.trim() ?? "2026";
+    final nextYearStr = (int.tryParse(yearStr) != null ? int.parse(yearStr) + 1 : 2027).toString();
+
+    final List<Map<String, dynamic>> monthOptions = [
+      {"id": null, "label": "Till Date (Default)"},
+      {"id": -1, "label": "All Months"},
+    ];
+
+    if (filterData.months != null && filterData.months!.isNotEmpty) {
+      for (var m in filterData.months!) {
+        monthOptions.add({
+          "id": m.id,
+          "label": m.displayName ?? m.monthName ?? "Month ${m.id}",
+        });
+      }
+    } else {
+      monthOptions.addAll([
+        {"id": 4, "label": "April $yearStr"},
+        {"id": 5, "label": "May $yearStr"},
+        {"id": 6, "label": "June $yearStr"},
+        {"id": 7, "label": "July $yearStr"},
+        {"id": 8, "label": "August $yearStr"},
+        {"id": 9, "label": "September $yearStr"},
+        {"id": 10, "label": "October $yearStr"},
+        {"id": 11, "label": "November $yearStr"},
+        {"id": 12, "label": "December $yearStr"},
+        {"id": 1, "label": "January $nextYearStr"},
+        {"id": 2, "label": "February $nextYearStr"},
+        {"id": 3, "label": "March $nextYearStr"},
+      ]);
+    }
+
+    final currentSelected = controller.selectedMonthId.value;
+    final bool isValidSelected = monthOptions.any((opt) => opt["id"] == currentSelected);
+    final int? dropdownValue = isValidSelected ? currentSelected : null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle("SELECT MONTH"),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+          decoration: BoxDecoration(
+            color: AppColors.white,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.12), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.04),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int?>(
+              isExpanded: true,
+              value: dropdownValue,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.primary),
+              dropdownColor: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              items: monthOptions.map((opt) {
+                return DropdownMenuItem<int?>(
+                  value: opt["id"] as int?,
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF7ED),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Icon(
+                          Icons.calendar_today_rounded,
+                          color: Color(0xFFEA580C),
+                          size: 16,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          opt["label"] as String,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (val) {
+                controller.selectedMonthId.value = val;
+              },
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
     );
   }
 
@@ -211,144 +334,110 @@ class FeeManagementScreen extends GetView<FeeController> {
     );
   }
 
-  Widget _buildDropdownCard({required IconData icon, required Widget child}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.12), width: 1.2),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 16),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: child),
-        ],
-      ),
-    );
-  }
-
-
-
   Widget _buildStudentFeeCard(BuildContext context, FeeStudentData student) {
     final bool isCleared = student.isCleared ?? false;
     final Color statusColor = isCleared ? const Color(0xFF059669) : const Color(0xFFE11D48);
     final Color statusBg = isCleared ? const Color(0xFFECFDF5) : const Color(0xFFFFF1F2);
 
     return Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                // Square Box Profile Icon
-                Container(
-                  padding: const EdgeInsets.all(7),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.person_rounded, color: AppColors.primary, size: 18),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.08)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              // Square Box Profile Icon
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        student.studentName ?? "Student Name",
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
+                child: const Icon(Icons.person_rounded, color: AppColors.primary, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      student.studentName ?? "Student Name",
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
                       ),
-                      if (student.fatherName != null && student.fatherName!.isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          "Father: ${student.fatherName}",
-                          style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: statusBg,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.3)),
-                  ),
-                  child: Text(
-                    isCleared ? "CLEARED" : "DUE",
-                    style: TextStyle(
-                      color: statusColor,
-                      fontSize: 9.5,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.4,
                     ),
+                    if (student.fatherName != null && student.fatherName!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        "Father: ${student.fatherName}",
+                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600, fontWeight: FontWeight.w500),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: statusBg,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  isCleared ? "CLEARED" : "DUE",
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.4,
                   ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              if (student.admissionNumber != null && student.admissionNumber!.isNotEmpty)
+                _buildChipInfo("Adm No: ${student.admissionNumber}"),
+              if (student.rollNo != null && student.rollNo!.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                _buildChipInfo("Roll No: ${student.rollNo}"),
               ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                if (student.admissionNumber != null && student.admissionNumber!.isNotEmpty)
-                  _buildChipInfo("Adm No: ${student.admissionNumber}"),
-                if (student.rollNo != null && student.rollNo!.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  _buildChipInfo("Roll No: ${student.rollNo}"),
-                ],
-                if (student.feeModeLabel != null && student.feeModeLabel!.isNotEmpty) ...[
-                  const SizedBox(width: 6),
-                  _buildChipInfo(student.feeModeLabel!),
-                ],
+              if (student.feeModeLabel != null && student.feeModeLabel!.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                _buildChipInfo(student.feeModeLabel!),
               ],
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 10),
-              child: Divider(height: 1),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _buildFeeStripItem("Total Fees", "₹${student.totalFees ?? 0}", AppColors.primary, AppColors.primary.withValues(alpha: 0.05)),
-                _buildFeeStripItem("Paid", "₹${student.paidAmount ?? 0}", const Color(0xFF059669), const Color(0xFFECFDF5)),
-                _buildFeeStripItem("Balance", "₹${student.balance ?? 0}", const Color(0xFFE11D48), const Color(0xFFFFF1F2)),
-              ],
-            ),
-          ],
-        ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: Divider(height: 1),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildFeeStripItem("Total Fees", "₹${student.totalFees ?? 0}", AppColors.primary, AppColors.primary.withValues(alpha: 0.05)),
+              _buildFeeStripItem("Paid", "₹${student.paidAmount ?? 0}", const Color(0xFF059669), const Color(0xFFECFDF5)),
+              _buildFeeStripItem("Balance", "₹${student.balance ?? 0}", const Color(0xFFE11D48), const Color(0xFFFFF1F2)),
+            ],
+          ),
+        ],
+      ),
     );
   }
 

@@ -76,11 +76,7 @@ class FeeController extends GetxController {
           selectedBalanceStatus.value = data.balanceStatuses!.first.value;
         }
 
-        if (data.tillDateMonthIds != null && data.tillDateMonthIds!.isNotEmpty) {
-          selectedMonthId.value = data.tillDateMonthIds!.last;
-        } else if (data.months != null && data.months!.isNotEmpty) {
-          selectedMonthId.value = data.months!.first.id;
-        }
+        selectedMonthId.value = null; // Default to Till Date (Default)
       }
 
       if (selectedClass.value != null) {
@@ -104,6 +100,11 @@ class FeeController extends GetxController {
         if (cls.classId != null) queryParams['class_id'] = cls.classId;
         if (cls.sectionId != null) queryParams['section_id'] = cls.sectionId;
         if (cls.streamId != null) queryParams['stream_id'] = cls.streamId;
+      }
+
+      if (selectedMonthId.value != null && selectedMonthId.value! > 0) {
+        queryParams['month_id'] = selectedMonthId.value;
+        queryParams['up_to_month_id'] = selectedMonthId.value;
       }
 
       if (selectedFeeMode.value != null) {
